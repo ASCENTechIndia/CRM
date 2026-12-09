@@ -17,8 +17,17 @@ aiComplaintApi.interceptors.request.use((config) => {
 
   try {
     const citizen = JSON.parse(
-      localStorage.getItem("aiCitizen") || "null"
-    );
+  localStorage.getItem("aiCitizen") || "null"
+);
+
+const officer = JSON.parse(
+  localStorage.getItem("aiOfficer") || "null"
+);
+
+municipality =
+  officer?.municipality ||
+  citizen?.municipality ||
+  municipality;
 
     municipality = citizen?.municipality || municipality;
   } catch (error) {
@@ -32,12 +41,22 @@ aiComplaintApi.interceptors.request.use((config) => {
 
   // Dynamic AI token
   if (config.skipAIAuth) {
-  delete config.headers.Authorization;
-} else if (token) {
-  config.headers.Authorization = `Bearer ${token}`;
-} else {
-  delete config.headers.Authorization;
-}
+    delete config.headers.Authorization;
+  } else if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  } else {
+    delete config.headers.Authorization;
+  }
+
+  // IMPORTANT: Remove JSON Content-Type for FormData requests.
+  if (config.data instanceof FormData) {
+    if (typeof config.headers.delete === "function") {
+      config.headers.delete("Content-Type");
+    } else {
+      delete config.headers["Content-Type"];
+      delete config.headers["content-type"];
+    }
+  }
 
   return config;
 });
@@ -45,6 +64,12 @@ aiComplaintApi.interceptors.request.use((config) => {
 // Citizen Login
 export const citizenLogin = (payload) =>
   aiComplaintApi.post("/auth/citizen/login", payload, {
+    skipAIAuth: true,
+  });
+
+  // Officer Login
+export const officerLogin = (payload) =>
+  aiComplaintApi.post("/auth/login", payload, {
     skipAIAuth: true,
   });
 
@@ -70,7 +95,16 @@ export const createAIComplaint = (payload) =>
 // Upload Complaint Attachment
 export const uploadComplaintAttachment = (complaintId, file) => {
   const formData = new FormData();
-  formData.append("file", file);
+
+  formData.append("file", file, file.name);
+
+  console.log("Uploading attachment:", {
+    complaintId,
+    fileName: file.name,
+    fileType: file.type,
+    fileSize: file.size,
+    isFile: file instanceof File,
+  });
 
   return aiComplaintApi.post(
     `/complaints/${encodeURIComponent(complaintId)}/attachments`,

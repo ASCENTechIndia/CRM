@@ -29,7 +29,7 @@ const AICitizenLogin = () => {
 
     try {
       await login({ mobile_number: mobileNumber, password });
-      const destination = location.state?.from?.pathname || "/citizen/complaints";
+      const destination = location.state?.from?.pathname || "/citizen/dashboard-ai";
       navigate(destination, { replace: true });
     } catch (err) {
       setError(

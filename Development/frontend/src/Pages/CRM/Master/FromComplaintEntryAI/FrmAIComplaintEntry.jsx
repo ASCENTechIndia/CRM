@@ -85,6 +85,33 @@ const UploadIcon = () => (
     <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" />
   </Svg>
 );
+
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const pollComplaintStatus = async (
+  complaintId,
+  interval = 3000,
+  timeout = 120000
+) => {
+  const startTime = Date.now();
+
+  while (Date.now() - startTime < timeout) {
+    const response = await getAIComplaintStatus(complaintId);
+    const status = getResponseData(response);
+
+    // Return when processing is completed
+    if (status.processing_status === "completed") {
+      return status;
+    }
+
+    // Wait 3 seconds before next API call
+    await delay(interval);
+  }
+
+  throw new Error(
+    "Complaint processing is taking longer than expected. Please check the status again."
+  );
+};
 // --------------------------------------------------
 
 const FrmAIComplaintEntry = () => {
@@ -356,37 +383,41 @@ const FrmAIComplaintEntry = () => {
         turnstile_token: turnstileToken,
       };
 
-      const response = await createAIComplaint(payload);
-      const result = getResponseData(response);
+      // Create complaint
+        const response = await createAIComplaint(payload);
+        const result = getResponseData(response);
 
-      const newComplaintId = result.complaint_id;
+        const newComplaintId = result.complaint_id;
 
-      if (!newComplaintId) {
-        throw new Error("Complaint response did not contain a complaint ID.");
-      }
+        if (!newComplaintId) {
+          throw new Error("Complaint response did not contain a complaint ID.");
+        }
 
-      setComplaintId(newComplaintId);
+        setComplaintId(newComplaintId);
+        setSearchComplaintId(newComplaintId);
 
-      // Upload selected files after complaint creation.
-      const attachments = [imageFile, audioFile].filter(Boolean);
+        // Upload attachments
+        const attachments = [imageFile, audioFile].filter(Boolean);
 
-      for (const file of attachments) {
-        await uploadComplaintAttachment(newComplaintId, file);
-      }
+        for (const file of attachments) {
+          await uploadComplaintAttachment(newComplaintId, file);
+        }
 
-      // Fetch the latest status after uploads are complete.
-      const statusResponse = await getAIComplaintStatus(newComplaintId);
-      console.log("statusResponse :", statusResponse);
-      const latestStatus = getResponseData(statusResponse);
+        // Show processing screen immediately
+        setActiveScreen("status");
+        setComplaintStatus(null);
+        setStatusLoading(true);
 
-      setComplaintStatus(latestStatus);
-      setSearchComplaintId(newComplaintId);
+        // Poll until processing is completed
+        const latestStatus = await pollComplaintStatus(newComplaintId);
 
-      setSuccessMessage(
-        `Complaint registered successfully. Complaint ID: ${newComplaintId}`,
-      );
+        setComplaintStatus(latestStatus);
 
-      setActiveScreen("status");
+        setSuccessMessage(
+          `Complaint registered successfully. Complaint ID: ${newComplaintId}`
+        );
+
+        setStatusLoading(false);
     } catch (error) {
       console.error("AI complaint submission error:", error);
 
@@ -512,23 +543,6 @@ const FrmAIComplaintEntry = () => {
       <Navbar />
       <div className="form-container">
         <div className="cc-wrapper">
-          {/* ---------- Screen switch ---------- */}
-          <div className="cc-tabs">
-            <button
-              type="button"
-              className={`cc-tab ${activeScreen === "entry" ? "cc-tab-active" : ""}`}
-              onClick={() => setActiveScreen("entry")}
-            >
-              {translate("Register Complaint")}
-            </button>
-            <button
-              type="button"
-              className={`cc-tab ${activeScreen === "status" ? "cc-tab-active" : ""}`}
-              onClick={() => setActiveScreen("status")}
-            >
-              {translate("Complaint Status")}
-            </button>
-          </div>
 
           {/* ================= ENTRY SCREEN ================= */}
           {activeScreen === "entry" && (
@@ -1016,59 +1030,66 @@ const FrmAIComplaintEntry = () => {
           )}
 
           {/* ================= STATUS SCREEN ================= */}
-          {activeScreen === "status" && (
-            <>
-              <div className="cc-page-head">
-                <h3 className="cc-title">
-                  {translate("Check Complaint Status")}
-                </h3>
-                <p className="cc-subtitle">
-                  {translate("Enter your Complaint ID to track its progress.")}
-                </p>
-              </div>
+          {/* ================= STATUS SCREEN ================= */}
+{activeScreen === "status" && (
+  <>
+    <div className="cc-page-head">
+      <h3 className="cc-title">
+        {translate("Complaint Status")}
+      </h3>
+      <p className="cc-subtitle">
+        {translate("Your complaint has been registered successfully.")}
+      </p>
+    </div>
 
-              <div className="cc-card">
-                <form onSubmit={handleStatusSearch}>
-                  <div className="row g-3 align-items-end">
-                    <div className="col-12 col-md-8">
-                      <Label
-                        className="label1"
-                        text={<span>{translate("Complaint ID")} :</span>}
-                      />
-                      <input
-                        type="text"
-                        className="form-control"
-                        placeholder={translate("Enter Complaint ID")}
-                        value={searchComplaintId}
-                        onChange={(e) => setSearchComplaintId(e.target.value)}
-                      />
-                    </div>
+    <div className="cc-card">
 
-                    <div className="col-12 col-md-4">
-                      <SaveButton
-                        type="submit"
-                        text={
-                          statusLoading
-                            ? translate("Searching...")
-                            : translate("Search Status")
-                        }
-                        style={{ width: "100%" }}
-                        disabled={statusLoading}
-                      />
-                    </div>
-                  </div>
-                </form>
+      {/* Complaint ID */}
+      <div className="cc-alert cc-alert-success mb-3">
+        <strong>Complaint ID: {complaintId}</strong>
+      </div>
 
-                {statusError && (
-                  <div className="cc-alert cc-alert-error mt-3">
-                    {statusError}
-                  </div>
-                )}
+      {/* Processing loader */}
+      {statusLoading && (
+        <div className="text-center py-5">
+          <div
+            className="spinner-border text-primary mb-3"
+            role="status"
+          />
 
-                {renderStatus(complaintStatus)}
-              </div>
-            </>
-          )}
+          <h5>AI is processing your complaint...</h5>
+
+          <p className="text-muted">
+            Please wait while we analyze and assign your complaint.
+          </p>
+
+          <small>
+            Your complaint status will appear automatically.
+          </small>
+        </div>
+      )}
+
+      {/* Error */}
+      {errorMessage && (
+        <div className="cc-alert cc-alert-error">
+          {errorMessage}
+        </div>
+      )}
+
+      {/* Success */}
+      {!statusLoading && complaintStatus && (
+        <>
+          <div className="cc-alert cc-alert-success">
+            Complaint processing completed successfully!
+          </div>
+
+          {renderStatus(complaintStatus)}
+        </>
+      )}
+
+    </div>
+  </>
+)}
         </div>
       </div>
     </div>

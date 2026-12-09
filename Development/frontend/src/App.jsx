@@ -68,6 +68,7 @@ import AIProtectedRoute from './HOC/AIProtectedRoute.jsx';
 import CitizenDashboardAi from './Pages/Dashboard/CitizenDashboardAi/CitizenDashboardAi.jsx';
 import CitizenDashboardStatusAi from './Pages/Dashboard/CitizenDashboardAi/CitizenDashboardStatusAi.jsx';
 import FrmComplaintStatusAi from './Pages/CRM/Master/FrmComplaintStatusAi/FrmComplaintStatusAi.jsx';
+import AIOfficerLogin from './HOC/AICitizenLogin/AIOfficerLogin.jsx';
 
 function App() {
    const hostname = window.location.hostname;
@@ -209,6 +210,7 @@ const ulbId = Number(localStorage.getItem("ulbId"));
 
 
           <Route path="/citizen/login" element={<AICitizenLogin />} />
+          <Route path="/officer/login" element={<AIOfficerLogin />} />
 
           <Route element={<AIProtectedRoute />}>
           <Route path='/citizen/dashboard-ai' element={<CitizenDashboardAi/>}/>
