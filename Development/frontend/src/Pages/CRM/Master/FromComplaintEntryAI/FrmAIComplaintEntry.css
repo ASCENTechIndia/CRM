@@ -1,0 +1,239 @@
+
+/* Main page */
+.ai-complaint-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 24px;
+  box-sizing: border-box;
+}
+
+/* Page heading */
+.ai-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+/* Navigation */
+.ai-navigation {
+  display: flex;
+  gap: 0;
+}
+
+/* Main complaint card */
+.ai-complaint-card {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+/* Card header */
+.ai-card-header {
+  padding: 18px 24px;
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* Card body */
+.ai-card-body {
+  padding: 24px;
+}
+
+/* Form sections */
+.ai-form-section {
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.ai-section-heading {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 18px;
+  color: #263445;
+}
+
+/* Form controls */
+.ai-complaint-container .form-control {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid #ced4da;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.ai-complaint-container textarea.form-control {
+  min-height: 110px;
+  resize: vertical;
+}
+
+/* Citizen details */
+.ai-citizen-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Location row */
+.ai-location-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.ai-location-row .form-control {
+  width: 100%;
+}
+
+.ai-location-btn {
+  min-width: 125px;
+  min-height: 44px;
+  white-space: nowrap;
+  padding: 10px 18px;
+}
+
+/* Location result */
+.ai-location-result,
+.ai-coordinate-result {
+  width: 100%;
+  margin-top: 15px;
+  padding: 16px;
+  border: 1px solid #cfe2ff;
+  border-radius: 8px;
+  background: #f4f8ff;
+  box-sizing: border-box;
+}
+
+.ai-location-result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Attachments */
+.ai-attachment-box {
+  width: 100%;
+  min-height: 110px;
+  padding: 20px;
+  border: 1px dashed #adb5bd;
+  border-radius: 8px;
+  background: #fafbfc;
+  box-sizing: border-box;
+}
+
+.ai-file-name {
+  overflow-wrap: anywhere;
+}
+
+/* Buttons */
+.ai-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.ai-submit-btn,
+.ai-reset-btn {
+  min-width: 130px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 6px;
+}
+
+/* Status screen */
+.ai-status-card {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ai-status-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.ai-status-item {
+  min-width: 0;
+  padding: 14px;
+  background: #f8f9fa;
+  border-radius: 7px;
+  overflow-wrap: anywhere;
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .ai-complaint-container {
+    padding: 15px;
+  }
+
+  .ai-card-body {
+    padding: 18px;
+  }
+
+  .ai-status-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .ai-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ai-navigation {
+    width: 100%;
+  }
+
+  .ai-navigation button {
+    flex: 1;
+  }
+
+  .ai-citizen-grid,
+  .ai-location-result-grid,
+  .ai-status-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-location-row {
+    grid-template-columns: 1fr;
+  }
+
+  .ai-location-btn {
+    width: 100%;
+  }
+
+  .ai-card-body {
+    padding: 15px;
+  }
+
+  .ai-form-actions {
+    flex-direction: column;
+  }
+
+  .ai-submit-btn,
+  .ai-reset-btn {
+    width: 100%;
+  }
+}

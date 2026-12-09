@@ -1,0 +1,36 @@
+.custom-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.custom-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.custom-table thead {
+  background: #2f6eff;
+  color: #4f3232;
+}
+
+.custom-table th,
+.custom-table td {
+  padding: 12px 14px;
+  text-align: left;
+  font-size: 14px;
+}
+
+.custom-table tbody tr {
+  border-bottom: 1px solid #eee;
+}
+
+.custom-table tbody tr:hover {
+  background: #f5f8ff;
+}
+
+.text-center {
+  text-align: center;
+}

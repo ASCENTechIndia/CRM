@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Complaint Report</title>
+
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 20mm;
+  }
+
+  body {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .header h2 {
+    margin: 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th, td {
+    border: 1px solid black;
+    padding: 6px;
+    text-align: center;
+  }
+
+  th {
+    background-color: #f2f2f2;
+  }
+
+  td.left {
+    text-align: left;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h2>मालेगाव महानगरपालिका, मालेगाव</h2>
+  <p>Complaint Detail Report</p>
+</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>Sr</th>
+      <th>Complaint No</th>
+      <th>Date</th>
+      <th>Name</th>
+      <th>Description</th>
+      <th>Contact</th>
+      <th>Department</th>
+      <th>Status</th>
+      <th>Resolution</th>
+      <th>Remarks</th>
+      <th>Count</th>
+    </tr>
+  </thead>
+
+ <tbody>
+  {{#each rows}}
+  <tr>
+    <td>{{SR}}</td>
+    <td>{{COMPNO}}</td>
+    <td>{{COMPDATE}}</td>
+    <td>{{COMPNAME}}</td>
+    <td>{{COMPLAINT_DESCRIPTION}}</td>
+    <td>{{CONTNO}}</td>
+    <td>{{DEPTNAME}}</td>
+    <td>{{COMPSTATUS}}</td>
+    <td>{{RESDATE}}</td>
+    <td>{{REMARK}}</td>
+    <td>{{COUNTCRM}}</td>
+  </tr>
+  {{/each}}
+</tbody>
+</table>
+
+</body>
+</html>

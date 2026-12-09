@@ -1,0 +1,56 @@
+/* SilentLogin.css - Pure circular blue loader */
+.silent-login-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+  z-index: 999999;
+}
+
+.silent-blue-spinner {
+  width: 52px;
+  height: 52px;
+  border: 4px solid #dbeafe;
+  border-top: 4px solid #2563eb;
+  border-radius: 50%;
+  animation: silentSpinnerRotate 0.8s linear infinite;
+  box-sizing: border-box;
+}
+
+@keyframes silentSpinnerRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.silent-error-text {
+  margin-top: 20px;
+  color: #dc2626;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  text-align: center;
+}
+
+.silent-error-text button {
+  margin-top: 10px;
+  padding: 6px 16px;
+  background-color: #2563eb;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.silent-error-text button:hover {
+  background-color: #1d4ed8;
+}

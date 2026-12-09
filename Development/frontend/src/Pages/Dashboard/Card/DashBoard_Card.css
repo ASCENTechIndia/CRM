@@ -1,0 +1,92 @@
+.card-container {
+  width: 250px;
+  padding: 5px;
+  height: 60%;
+  text-align: center;
+  border-radius: 8px;
+  box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
+  background-color: white;
+  transition: background-color 0.3s ease;
+  margin-left: 20px;
+  text-decoration: none;
+  color: inherit;
+}
+.card-container:hover {
+  transform: scale(1.1) rotateX(10deg) rotateY(5deg);
+  box-shadow: 0 15px 15px rgba(0, 0, 0, 0.3); /* Enhances shadow effect */
+}
+
+.card-icon {
+  font-size: 3rem;
+}
+
+.card-value {
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.card-title {
+  font-size: 20px;
+  color: #333;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.orange {
+  color: orange;
+}
+
+.green {
+  color: green;
+}
+
+.yellow {
+  color: yellow;
+}
+
+.red {
+  color: red;
+}
+
+
+@media (max-width: 768px) {
+  .card-container {
+    width: 90%;
+    margin: 10px auto;
+    height: auto;
+    padding: 10px;
+  }
+
+  .card-icon {
+    font-size: 2.5rem;
+  }
+
+  .card-value {
+    font-size: 24px;
+  }
+
+  .card-title {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card-container {
+    width: 95%;
+    padding: 8px;
+    height: auto;
+  }
+
+  .card-icon {
+    font-size: 2rem;
+  }
+
+  .card-value {
+    font-size: 20px;
+  }
+
+  .card-title {
+    font-size: 16px;
+  }
+}

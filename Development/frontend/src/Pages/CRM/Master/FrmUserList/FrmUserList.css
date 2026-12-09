@@ -1,0 +1,17 @@
+.row_vapar_yadi {
+    justify-content: flex-start;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+.headerlabel {
+    margin-bottom: -10px;
+    margin-top: 5%;
+}
+.form-container {
+    flex-direction: column;
+    margin: auto;
+    max-width: 1200px;
+    width: 90%;
+}

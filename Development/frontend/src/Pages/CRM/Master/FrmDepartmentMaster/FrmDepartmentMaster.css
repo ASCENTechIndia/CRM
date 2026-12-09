@@ -1,0 +1,44 @@
+
+.required {
+    color: red;
+  }
+
+  .main-form {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1rem;
+    box-sizing: border-box;
+  }
+  
+  .button-group {
+  margin-top: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+@media (max-width: 576px) {
+  .button-group {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    display: flex;
+  }
+
+  
+}
+
+  
+  /* Small screens */
+  @media (max-width: 576px) {
+    .main-form {
+      padding: 0.5rem;
+    }
+    .button-group {
+      flex-direction: column;
+      justify-content: center;
+    }
+  }
+  

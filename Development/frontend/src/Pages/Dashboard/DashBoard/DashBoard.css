@@ -1,0 +1,271 @@
+.card-linechart-overlay-wrapper {
+  position: relative;
+}
+
+.card-linechart-overlay-wrapper.darkened::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.4); 
+  z-index: 2;
+  border-radius: 8px;
+  pointer-events: none; 
+}
+
+.card-linechart-container {
+  position: relative;
+  z-index: 1;
+}
+
+
+.disable-clicks {
+  pointer-events: none;
+  opacity: 0.6; 
+}
+
+.dashboard-wrapper {
+  position: relative;
+}
+
+.dashboard-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(128, 128, 128, 0.5); 
+  z-index: 1;
+  pointer-events: none;
+  display: none;
+}
+
+.overlay-active {
+  display: block;
+}
+
+.floating-tab-box {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  background-color: white;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  z-index: 1000;
+  border-radius: 8px;
+  width: 700px;
+  text-align: center;
+}
+
+.tab-header {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+
+.tab-btn {
+  padding: 10px 15px;
+  margin: 0 5px;
+  background-color: #007bff;
+  border: none;
+  color: white;
+  cursor: pointer;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.tab-btn:hover {
+  background-color: #0056b3;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: red;
+  cursor: pointer;
+}
+
+.dashboard-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center; 
+  gap: 16px;
+  padding: 24px;
+  margin: 0 auto; 
+  max-width: 100%;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column; 
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 24px;
+  gap: 20px;
+}
+
+.card-linechart-container {
+  display: flex;
+  flex-wrap: wrap; 
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  max-width: 1200px;
+  gap: 40px;
+  height: auto;
+}
+
+.card-linechart-container > div {
+  flex: 1;
+  min-width: 300px; 
+}
+
+@media (max-width: 768px) {
+  .dashboard-container {
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    gap: 20px;
+  }
+
+  .card-linechart-container {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 0 16px;
+  }
+
+  .card-linechart-container > div {
+    width: 100%;
+    max-width: 100%;
+    min-width: unset;
+  }
+
+  .app-container {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .dashboard-container {
+    gap: 16px;
+    padding: 12px;
+  }
+
+  .app-container {
+    padding: 12px;
+  }
+
+  .card-linechart-container {
+    gap: 16px;
+  }
+
+  .card-linechart-container > div {
+    width: 100%;
+  }
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.modal-box {
+  background: #fff;
+  width: 70%;           /* 👈 reduce from 80% */
+  max-width: 800px;     /* 👈 fix max */
+  padding: 20px;
+  border-radius: 8px;
+  margin: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.modal-table th {
+  background: #4a86b8;
+  color: #fff;
+  padding: 8px;
+}
+
+.modal-table td {
+  padding: 8px;
+  border: 1px solid #ddd;
+}
+
+.total-row {
+  background: #4a86b8;
+  color: #fff;
+}
+
+/* //uat */
+/* 
+ .btn-group.period-filter .btn {
+  border: 1px solid #ccc;
+  background-color: #f8f9fa;
+  color: #6c757d;
+  border-radius: 0;
+  box-shadow: none !important;
+}
+.btn-group.period-filter .btn:first-child {
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+}
+.btn-group.period-filter .btn:last-child {
+  border-top-right-radius: 5px;
+  border-bottom-right-radius: 5px;
+}
+.btn-group.period-filter .btn:hover {
+  background-color: #e2e6ea;
+}
+.btn-group.period-filter .btn.active-period {
+  background-color: #e5e7eb; 
+  color: #1f2937; 
+  border-color: #d1d5db;
+}
+
+.form-control {
+  border-radius: 0.25rem !important; 
+}
+.input-group-text {
+  background-color: #fff;
+  border: 1px solid #ced4da;
+}
+.form-control:focus {
+  border-color: #ced4da;
+  box-shadow: none !important;
+}
+.dot {
+  height: 10px;
+  width: 10px;
+  background-color: #bbb;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 5px;
+}
+
+.table-responsive {
+  overflow-x: auto;
+}  */

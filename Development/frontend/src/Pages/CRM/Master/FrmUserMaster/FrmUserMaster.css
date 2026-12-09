@@ -1,0 +1,40 @@
+.form-container {
+    width:90%;
+    max-width: 1200px;
+    margin: auto;
+  }
+  /* Form Row */
+  .row {
+    display: flex;
+    /* justify-content: space-between; */
+    
+  }
+  .row-col{
+    padding-top: 25px;
+  }
+  /* Ensure Inputs & Dropdowns Align */
+  .row21 {
+    display: flex;
+    gap: 10px;
+  }
+  
+  /* Label */
+  
+  .ageinput{
+    gap:25px;
+  }
+  /* Radio Buttons */
+  .radiobutton {
+    display: flex;
+    gap: 55px;
+    align-items: center;
+  }
+  
+  /* Button Group */
+  .button-group {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    padding: 35px ;
+  }
+  
