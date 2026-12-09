@@ -87,4 +87,16 @@ export const getAIComplaintStatus = (complaintId) =>
   export const getCitizenComplaintAiData = () =>
   aiComplaintApi.get("/citizen/dashboard");
 
+  // Get citizen complaint status
+export const getCitizenAIComplaintStatus = (complaintId) =>
+  aiComplaintApi.get(
+    `/citizen/complaints/${encodeURIComponent(complaintId)}/status`
+  );
+
+// Get citizen complaint attachments
+export const getCitizenAIComplaintAttachments = (complaintId) =>
+  aiComplaintApi.get(
+    `/citizen/complaints/${encodeURIComponent(complaintId)}/attachments`
+  );
+
 export default aiComplaintApi;

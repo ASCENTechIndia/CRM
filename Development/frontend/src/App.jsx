@@ -212,7 +212,7 @@ const ulbId = Number(localStorage.getItem("ulbId"));
           <Route element={<AIProtectedRoute />}>
           <Route path='/citizen/dashboard-ai' element={<CitizenDashboardAi/>}/>
         <Route path='/citizen/complaint-status-ai' element={<CitizenDashboardStatusAi/>}/>
-          <Route path="/citizen/FrmComplaintEntry-AI" element={<FrmAIComplaintEntry />} />
+          <Route path="/citizen/FrmComplaintEntry-ai" element={<FrmAIComplaintEntry />} />
 
           </Route>
 
