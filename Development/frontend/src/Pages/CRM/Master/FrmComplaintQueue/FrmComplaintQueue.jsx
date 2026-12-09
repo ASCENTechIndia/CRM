@@ -206,8 +206,9 @@ const FrmComplaintQueue = () => {
     ).toLowerCase()}`;
 
     return {
-      ...item,
-      idCell: <span className="cq-id">{item.complaint_id}</span>,
+      ...item,  
+      
+      idCell: <span className="">{item.complaint_id}</span>,
       priorityCell: <span className={priorityClass}>{item.priority}</span>,
       statusCell: (
         <div className="cq-status-cell">
