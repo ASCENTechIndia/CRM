@@ -42,7 +42,7 @@ const AIOfficerLogin = () => {
       }
 
       const destination =
-        location.state?.from?.pathname || "/officer/dashboard-ai";
+        location.state?.from?.pathname || "/officer/complaint-queue";
 
       navigate(destination, { replace: true });
     } catch (err) {
