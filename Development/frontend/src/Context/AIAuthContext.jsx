@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { citizenLogin } from "../aiComplaintApi";
+import { citizenLogin } from "../../aiComplaintApi";
 
 const AIAuthContext = createContext(null);
 

@@ -8,7 +8,7 @@ import {
   createAIComplaint,
   uploadComplaintAttachment,
   getAIComplaintStatus,
-} from "../../../../aiComplaintApi";
+} from "../../../../../aiComplaintApi";
 import "./FrmAIComplaintEntry.css";
 
 const getResponseData = (response) => response?.data?.data || response?.data || {};
