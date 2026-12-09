@@ -128,7 +128,7 @@ const CitizenDashboardAi = () => {
 
   // Register Complaint
   const handleRegisterComplaint = () => {
-    navigate("/FrmComplaintEntry-AI");
+    navigate("/citizen/FrmComplaintEntry-ai");
   };
 
   // Track Complaint

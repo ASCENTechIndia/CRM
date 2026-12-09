@@ -1,7 +1,11 @@
-
 import React, { useEffect, useRef, useState } from "react";
 import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 import { useAuth } from "../../../../Context/AuthContext";
+import Navbar from "../../../../HOC/Navbar/Navbar";
+import Header from "../../../../HOC/Header/Header";
+import Label from "../../../../Components/Label/Label";
+import SaveButton from "../../../../Components/Buttons_save/Savebutton";
+import { useLanguage } from "../../../../Context/LanguageProvider";
 
 import {
   previewComplaintLocation,
@@ -10,15 +14,20 @@ import {
   getAIComplaintStatus,
 } from "../../../../../aiComplaintApi";
 import "./FrmAIComplaintEntry.css";
+import { useAIAuth } from "../../../../Context/AIAuthContext";
+import TurnstileCaptcha from "../../../../Components/TurnstileCaptcha/TurnstileCaptcha";
 
-const getResponseData = (response) => response?.data?.data || response?.data || {};
+const getResponseData = (response) =>
+  response?.data?.data || response?.data || {};
 
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 let googleMapsLoaderPromise;
 
 const loadGoogleMaps = async () => {
   if (!GOOGLE_MAPS_API_KEY) {
-    throw new Error("Google Maps API key is missing. Configure VITE_GOOGLE_MAPS_API_KEY.");
+    throw new Error(
+      "Google Maps API key is missing. Configure VITE_GOOGLE_MAPS_API_KEY.",
+    );
   }
 
   if (!googleMapsLoaderPromise) {
@@ -33,11 +42,7 @@ const loadGoogleMaps = async () => {
 };
 
 const getUserName = (user) =>
-  user?.name ||
-  user?.citizenName ||
-  user?.fullName ||
-  user?.userName ||
-  "";
+  user?.name || user?.citizenName || user?.fullName || user?.userName || "";
 
 const getUserMobile = (user) =>
   user?.mobileNumber ||
@@ -79,14 +84,55 @@ const normalizeCoordinates = (data) => {
   };
 };
 
+// ---------- Small inline icons (UI only) ----------
+const Svg = ({ children, size = 20 }) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    {children}
+  </svg>
+);
+
+const MicIcon = () => (
+  <Svg>
+    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+    <line x1="12" y1="19" x2="12" y2="23" />
+    <line x1="8" y1="23" x2="16" y2="23" />
+  </Svg>
+);
+
+const UploadIcon = () => (
+  <Svg size={30}>
+    <polyline points="16 16 12 12 8 16" />
+    <line x1="12" y1="12" x2="12" y2="21" />
+    <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3" />
+  </Svg>
+);
+// --------------------------------------------------
+
 const FrmAIComplaintEntry = () => {
   const { user } = useAuth();
+  const { citizen } = useAIAuth();
+
+  const { translate } = useLanguage();
 
   const [activeScreen, setActiveScreen] = useState("entry");
 
+  // UI-only state for the "precise location" panel
+  const [showLocationPanel, setShowLocationPanel] = useState(false);
+  const [locationMode, setLocationMode] = useState("address"); // address | map | gps
+
   // Complaint form
-  const [citizenName, setCitizenName] = useState(getUserName(user));
-  const [mobileNumber, setMobileNumber] = useState(getUserMobile(user));
+  const [citizenName, setCitizenName] = useState(citizen?.name);
+  const [mobileNumber, setMobileNumber] = useState(citizen?.mobile_number);
   const [address, setAddress] = useState("");
   const [description, setDescription] = useState("");
 
@@ -133,14 +179,18 @@ const FrmAIComplaintEntry = () => {
   const [statusLoading, setStatusLoading] = useState(false);
   const [statusError, setStatusError] = useState("");
 
+  // Cloud flare states
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const turnstileRef = useRef(null);
+
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const previewRequestRef = useRef(0);
 
   // Keep citizen details synchronized with login details.
   useEffect(() => {
-    setCitizenName(getUserName(user));
-    setMobileNumber(getUserMobile(user));
+    setCitizenName(citizen?.name);
+    setMobileNumber(citizen?.mobile_number);
   }, [user]);
 
   // Debounced AI locality and ward detection.
@@ -171,7 +221,7 @@ const FrmAIComplaintEntry = () => {
         setLocationPreview(null);
         setPreviewError(
           error?.response?.data?.message ||
-          "Unable to detect the locality. Please try again."
+            "Unable to detect the locality. Please try again.",
         );
       } finally {
         if (requestId === previewRequestRef.current) {
@@ -220,7 +270,7 @@ const FrmAIComplaintEntry = () => {
             // Bias results toward Ahilyanagar while still allowing other Indian addresses.
             locationBias: {
               circle: {
-                center: { lat: 19.0948, lng: 74.7480 },
+                center: { lat: 19.0948, lng: 74.748 },
                 radius: 30000,
               },
             },
@@ -251,7 +301,9 @@ const FrmAIComplaintEntry = () => {
         console.error("Google Places autocomplete error:", error);
         setAddressSuggestions([]);
         setShowAddressSuggestions(false);
-        setPlacesError("Unable to load address suggestions. Check Places API access.");
+        setPlacesError(
+          "Unable to load address suggestions. Check Places API access.",
+        );
       } finally {
         if (requestId === autocompleteRequestRef.current) {
           setSuggestionsLoading(false);
@@ -308,7 +360,9 @@ const FrmAIComplaintEntry = () => {
       setShowAddressSuggestions(false);
     } catch (error) {
       console.error("Google Place selection error:", error);
-      setPlacesError("Unable to retrieve the selected address. Please try again.");
+      setPlacesError(
+        "Unable to retrieve the selected address. Please try again.",
+      );
     } finally {
       setSuggestionsLoading(false);
     }
@@ -335,7 +389,7 @@ const FrmAIComplaintEntry = () => {
       if (!mapInstanceRef.current) {
         const initialPosition = coordinates
           ? { lat: coordinates.latitude, lng: coordinates.longitude }
-          : { lat: 19.0948, lng: 74.7480 };
+          : { lat: 19.0948, lng: 74.748 };
 
         mapInstanceRef.current = new Map(mapElementRef.current, {
           center: initialPosition,
@@ -378,7 +432,9 @@ const FrmAIComplaintEntry = () => {
       });
 
       if (!result.results?.length) {
-        throw new Error("Address not found. Drag the marker or click the map to select a location.");
+        throw new Error(
+          "Address not found. Drag the marker or click the map to select a location.",
+        );
       }
 
       const location = result.results[0].geometry.location;
@@ -394,7 +450,7 @@ const FrmAIComplaintEntry = () => {
       console.error("Google Maps location error:", error);
       setGeocodeError(
         error?.message ||
-        "Unable to load Google Maps. Check your API key, billing, and enabled APIs."
+          "Unable to load Google Maps. Check your API key, billing, and enabled APIs.",
       );
     } finally {
       setMapLoading(false);
@@ -457,13 +513,13 @@ const FrmAIComplaintEntry = () => {
         const extension = audioBlob.type.includes("ogg")
           ? "ogg"
           : audioBlob.type.includes("mp4")
-          ? "m4a"
-          : "webm";
+            ? "m4a"
+            : "webm";
 
         const file = new File(
           [audioBlob],
           `complaint-audio-${Date.now()}.${extension}`,
-          { type: audioBlob.type }
+          { type: audioBlob.type },
         );
 
         setAudioFile(file);
@@ -508,13 +564,13 @@ const FrmAIComplaintEntry = () => {
       return;
     }
 
-    if (!address.trim()) {
-      setErrorMessage("Please enter the complaint address.");
+    if (!description.trim()) {
+      setErrorMessage("Please enter complaint description.");
       return;
     }
 
-    if (!description.trim()) {
-      setErrorMessage("Please enter complaint description.");
+    if (!turnstileToken) {
+      setErrorMessage("Please complete the security verification.");
       return;
     }
 
@@ -524,25 +580,25 @@ const FrmAIComplaintEntry = () => {
       const payload = {
         citizen_name: citizenName.trim(),
         mobile_number: mobileNumber.trim(),
-        address: address.trim(),
+        address: address.trim().length > 0 ? address.trim() : null,
         description: description.trim(),
         latitude: coordinates?.latitude ?? null,
         longitude: coordinates?.longitude ?? null,
-        location_mode: "advanced",
+        location_mode: address ? "advanced" : null,
         has_voice_attachment: Boolean(audioFile),
         has_pending_media: Boolean(imageFile || audioFile),
-        turnstile_token: "",
+        turnstile_token: turnstileToken,
       };
 
+      console.log("payload :", payload);
+      // return;
       const response = await createAIComplaint(payload);
       const result = getResponseData(response);
 
       const newComplaintId = result.complaint_id;
 
       if (!newComplaintId) {
-        throw new Error(
-          "Complaint response did not contain a complaint ID."
-        );
+        throw new Error("Complaint response did not contain a complaint ID.");
       }
 
       setComplaintId(newComplaintId);
@@ -556,13 +612,14 @@ const FrmAIComplaintEntry = () => {
 
       // Fetch the latest status after uploads are complete.
       const statusResponse = await getAIComplaintStatus(newComplaintId);
+      console.log("statusResponse :", statusResponse);
       const latestStatus = getResponseData(statusResponse);
 
       setComplaintStatus(latestStatus);
       setSearchComplaintId(newComplaintId);
 
       setSuccessMessage(
-        `Complaint registered successfully. Complaint ID: ${newComplaintId}`
+        `Complaint registered successfully. Complaint ID: ${newComplaintId}`,
       );
 
       setActiveScreen("status");
@@ -571,11 +628,13 @@ const FrmAIComplaintEntry = () => {
 
       setErrorMessage(
         error?.response?.data?.message ||
-        error.message ||
-        "Unable to submit complaint."
+          error.message ||
+          "Unable to submit complaint.",
       );
     } finally {
       setSubmitting(false);
+      setTurnstileToken("");
+      turnstileRef.current?.reset();
     }
   };
 
@@ -593,15 +652,12 @@ const FrmAIComplaintEntry = () => {
       setStatusError("");
       setComplaintStatus(null);
 
-      const response = await getAIComplaintStatus(
-        searchComplaintId.trim()
-      );
+      const response = await getAIComplaintStatus(searchComplaintId.trim());
 
       setComplaintStatus(getResponseData(response));
     } catch (error) {
       setStatusError(
-        error?.response?.data?.message ||
-        "Unable to fetch complaint status."
+        error?.response?.data?.message || "Unable to fetch complaint status.",
       );
     } finally {
       setStatusLoading(false);
@@ -620,512 +676,690 @@ const FrmAIComplaintEntry = () => {
     setPreviewError("");
     setErrorMessage("");
     setSuccessMessage("");
+
+    //Clear cloud flare token
+    setTurnstileToken("");
+    turnstileRef.current?.reset();
   };
 
+  // ---------- UI helpers ----------
   const renderStatus = (status) => {
     if (!status) return null;
 
+    const rows = [
+      { label: "Complaint ID", value: status.complaint_id || "-" },
+      { label: "Status", value: status.status || "-" },
+      { label: "Processing Status", value: status.processing_status || "-" },
+      { label: "Priority", value: status.priority || "-" },
+      { label: "Department", value: status.department || "-" },
+      {
+        label: "Category",
+        value: `${status.parent_category || "-"}${
+          status.sub_category ? ` / ${status.sub_category}` : ""
+        }`,
+      },
+      { label: "Ward", value: status.ward || "-" },
+      { label: "Assigned Officer", value: status.assigned_officer || "-" },
+      {
+        label: "Estimated Resolution",
+        value:
+          status.estimated_resolution_hours != null
+            ? `${status.estimated_resolution_hours} hours`
+            : "-",
+      },
+    ];
+
     return (
-      <div className="card shadow-sm mt-3">
-        <div className="card-header bg-primary text-white">
-          <h5 className="mb-0">Complaint Status Details</h5>
-        </div>
-
-        <div className="card-body">
-          <div className="row g-3">
-            <div className="col-md-6">
-              <strong>Complaint ID:</strong>
-              <p>{status.complaint_id || "-"}</p>
+      <div className="cc-status-details">
+        <h5 className="cc-section-title">
+          {translate("Complaint Status Details")}
+        </h5>
+        <div className="row g-3">
+          {rows.map((row) => (
+            <div className="col-12 col-md-6" key={row.label}>
+              <div className="cc-detail-label">{translate(row.label)}</div>
+              <div className="cc-detail-value">{row.value}</div>
             </div>
+          ))}
 
-            <div className="col-md-6">
-              <strong>Status:</strong>
-              <p>{status.status || "-"}</p>
+          <div className="col-12">
+            <div className="cc-detail-label">
+              {translate("Complaint Description")}
             </div>
-
-            <div className="col-md-6">
-              <strong>Processing Status:</strong>
-              <p>{status.processing_status || "-"}</p>
-            </div>
-
-            <div className="col-md-6">
-              <strong>Priority:</strong>
-              <p>{status.priority || "-"}</p>
-            </div>
-
-            <div className="col-md-6">
-              <strong>Department:</strong>
-              <p>{status.department || "-"}</p>
-            </div>
-
-            <div className="col-md-6">
-              <strong>Category:</strong>
-              <p>
-                {status.parent_category || "-"}
-                {status.sub_category
-                  ? ` / ${status.sub_category}`
-                  : ""}
-              </p>
-            </div>
-
-            <div className="col-md-6">
-              <strong>Ward:</strong>
-              <p>{status.ward || "-"}</p>
-            </div>
-
-            <div className="col-md-6">
-              <strong>Assigned Officer:</strong>
-              <p>{status.assigned_officer || "-"}</p>
-            </div>
-
-            <div className="col-md-6">
-              <strong>Estimated Resolution:</strong>
-              <p>
-                {status.estimated_resolution_hours != null
-                  ? `${status.estimated_resolution_hours} hours`
-                  : "-"}
-              </p>
-            </div>
-
-            <div className="col-12">
-              <strong>Complaint Description:</strong>
-              <p>{status.description || "-"}</p>
-            </div>
-
-            {status.rejection_reason && (
-              <div className="col-12">
-                <strong>Rejection Reason:</strong>
-                <p className="text-danger">{status.rejection_reason}</p>
-              </div>
-            )}
+            <div className="cc-desc-box">{status.description || "-"}</div>
           </div>
+
+          {status.rejection_reason && (
+            <div className="col-12">
+              <div className="cc-detail-label">
+                {translate("Rejection Reason")}
+              </div>
+              <div className="cc-error-text">{status.rejection_reason}</div>
+            </div>
+          )}
         </div>
       </div>
     );
   };
 
   return (
-    <div className="container-fluid py-3">
-      <div className="d-flex flex-wrap justify-content-between align-items-center mb-3">
-        <h4 className="mb-2">AI Complaint Management</h4>
-
-        <div className="btn-group">
-          <button
-            type="button"
-            className={`btn ${
-              activeScreen === "entry"
-                ? "btn-primary"
-                : "btn-outline-primary"
-            }`}
-            onClick={() => setActiveScreen("entry")}
-          >
-            Register Complaint
-          </button>
-
-          <button
-            type="button"
-            className={`btn ${
-              activeScreen === "status"
-                ? "btn-primary"
-                : "btn-outline-primary"
-            }`}
-            onClick={() => setActiveScreen("status")}
-          >
-            Complaint Status
-          </button>
-        </div>
-      </div>
-
-      {activeScreen === "entry" && (
-        <div className="ai-complaint-card">
-          <div className="ai-card-header">
-            <h5 className="mb-0">Register New Complaint</h5>
+    <div className="main">
+      <Header />
+      <Navbar />
+      <div className="form-container">
+        <div className="cc-wrapper">
+          {/* ---------- Screen switch ---------- */}
+          <div className="cc-tabs">
+            <button
+              type="button"
+              className={`cc-tab ${activeScreen === "entry" ? "cc-tab-active" : ""}`}
+              onClick={() => setActiveScreen("entry")}
+            >
+              {translate("Register Complaint")}
+            </button>
+            <button
+              type="button"
+              className={`cc-tab ${activeScreen === "status" ? "cc-tab-active" : ""}`}
+              onClick={() => setActiveScreen("status")}
+            >
+              {translate("Complaint Status")}
+            </button>
           </div>
 
-          <div className="ai-card-body">
-            <form onSubmit={handleSubmit}>
-              <div className="row g-3">
-                <div className="col-md-6">
-                  <label className="form-label">
-                    Citizen Name <span className="text-danger">*</span>
-                  </label>
+          {/* ================= ENTRY SCREEN ================= */}
+          {activeScreen === "entry" && (
+            <>
+              <div className="cc-page-head">
+                <h3 className="cc-title">
+                  {translate("Submit a Municipal Complaint")}
+                </h3>
+                <p className="cc-subtitle">
+                  {translate(
+                    "Describe your issue in one message — include where it is. We'll detect the ward locally and route your complaint.",
+                  )}
+                </p>
+              </div>
 
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={citizenName}
-                    onChange={(e) => setCitizenName(e.target.value)}
-                    required
-                  />
-                </div>
+              <div className="cc-card">
+                <form onSubmit={handleSubmit}>
+                  <div className="row g-3">
+                    {/* Name + Mobile */}
+                    <div className="col-12 col-md-6">
+                      <Label
+                        className="label1"
+                        text={
+                          <>
+                            <span>{translate("Your Name")}</span>
+                            <span className="required"> *</span>
+                          </>
+                        }
+                      />
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={citizenName}
+                        style={{ cursor: mobileNumber ? "not-allowed" : "" }}
+                        disabled={true}
+                        onChange={(e) => setCitizenName(e.target.value)}
+                        required
+                      />
+                    </div>
 
-                <div className="col-md-6">
-                  <label className="form-label">
-                    Mobile Number <span className="text-danger">*</span>
-                  </label>
+                    <div className="col-12 col-md-6">
+                      <Label
+                        className="label1"
+                        text={
+                          <>
+                            <span>{translate("Mobile Number")}</span>
+                            <span className="required"> *</span>
+                          </>
+                        }
+                      />
+                      <input
+                        type="tel"
+                        maxLength={10}
+                        className="form-control"
+                        value={mobileNumber}
+                        style={{ cursor: mobileNumber ? "not-allowed" : "" }}
+                        disabled={true}
+                        onChange={(e) =>
+                          setMobileNumber(e.target.value.replace(/\D/g, ""))
+                        }
+                        required
+                      />
+                    </div>
 
-                  <input
-                    type="tel"
-                    maxLength={10}
-                    className="form-control"
-                    value={mobileNumber}
-                    onChange={(e) =>
-                      setMobileNumber(e.target.value.replace(/\D/g, ""))
-                    }
-                    required
-                  />
-                </div>
+                    {/* Description */}
+                    <div className="col-12">
+                      <div className="cc-label-row">
+                        <Label
+                          className="label1"
+                          text={
+                            <>
+                              <span>{translate("Describe the Issue")}</span>
+                              <span className="required"> *</span>
+                            </>
+                          }
+                        />
+                        <span className="cc-counter">
+                          {description.length} / 1000
+                        </span>
+                      </div>
+                      <textarea
+                        className="form-control"
+                        style={{ height: "100px" }}
+                        maxLength={1000}
+                        value={description}
+                        onChange={(e) => setDescription(e.target.value)}
+                        placeholder={translate("Describe the issue...")}
+                        required
+                      />
 
-                <div className="col-12">
-                  <label className="form-label">
-                    Complaint Description{" "}
-                    <span className="text-danger">*</span>
-                  </label>
+                      <div className="mt-2">
+                        {previewLoading && (
+                          <small className="cc-info-text">
+                            {translate("AI is detecting locality and ward...")}
+                          </small>
+                        )}
 
-                  <textarea
-                    className="form-control"
-                    rows="4"
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder="Describe your complaint. Example: Water leakage in Savedi..."
-                    required
-                  />
+                        {previewError && (
+                          <small className="cc-error-text">
+                            {previewError}
+                          </small>
+                        )}
 
-                  <div className="mt-2">
-                    {previewLoading && (
-                      <small className="text-primary">
-                        AI is detecting locality and ward...
-                      </small>
-                    )}
-
-                    {previewError && (
-                      <small className="text-danger">
-                        {previewError}
-                      </small>
-                    )}
-
-                    {locationPreview && (
-                      <div className="alert alert-info mt-2 mb-0">
-                        <strong>AI Location Detection</strong>
-
-                        <div>
-                          Locality:{" "}
-                          {locationPreview.matched_locality || "-"}
-                        </div>
-
-                        <div>
-                          Ward:{" "}
-                          {locationPreview.ward_label ||
-                            locationPreview.ward_no ||
-                            "-"}
-                        </div>
-
-                        <div>
-                          Confidence:{" "}
-                          {locationPreview.confidence != null
-                            ? `${(
-                                Number(locationPreview.confidence) * 100
-                              ).toFixed(0)}%`
-                            : "-"}
-                        </div>
-
-                        {locationPreview.needs_manual_review && (
-                          <div className="text-danger mt-1">
-                            Manual location review is required.
+                        {locationPreview && (
+                          <div className="cc-ai-box">
+                            <strong>
+                              {translate("AI Location Detection")}
+                            </strong>
+                            <div>
+                              {translate("Locality")}:{" "}
+                              {locationPreview.matched_locality || "-"}
+                            </div>
+                            <div>
+                              {translate("Ward")}:{" "}
+                              {locationPreview.ward_label ||
+                                locationPreview.ward_no ||
+                                "-"}
+                            </div>
+                            <div>
+                              {translate("Confidence")}:{" "}
+                              {locationPreview.confidence != null
+                                ? `${(
+                                    Number(locationPreview.confidence) * 100
+                                  ).toFixed(0)}%`
+                                : "-"}
+                            </div>
+                            {locationPreview.needs_manual_review && (
+                              <div className="cc-error-text mt-1">
+                                {translate(
+                                  "Manual location review is required.",
+                                )}
+                              </div>
+                            )}
                           </div>
                         )}
                       </div>
-                    )}
-                  </div>
-                </div>
+                    </div>
 
-                <div className="col-12">
-                  <hr />
-                  <h6>Precise Location</h6>
-                </div>
+                    {/* Precise location toggle */}
+                    <div className="col-12">
+                      <button
+                        type="button"
+                        className="cc-toggle-link"
+                        onClick={() => setShowLocationPanel((prev) => !prev)}
+                      >
+                        {showLocationPanel ? "−" : "+"}{" "}
+                        {translate(
+                          "Add precise location (optional) — GPS, map, or coordinates",
+                        )}
+                      </button>
 
-                <div className="col-md-9" ref={addressWrapperRef}>
-                  <label className="form-label">
-                    Complaint Address{" "}
-                    <span className="text-danger">*</span>
-                  </label>
+                      {/* Panel stays mounted (only hidden) so the Google map keeps its container */}
+                      <div
+                        className="cc-location-panel"
+                        style={{
+                          display: showLocationPanel ? "block" : "none",
+                        }}
+                      >
+                        <h6 className="cc-panel-title">
+                          {translate("Complaint Location")}
+                        </h6>
+                        <p className="cc-panel-sub">
+                          {translate(
+                            "Where is the problem? (Not your current location)",
+                          )}
+                        </p>
 
-                  <div className="ai-address-autocomplete">
-                    <input
-                      type="text"
-                      className="form-control"
-                      value={address}
-                      autoComplete="off"
-                      onFocus={() => {
-                        if (address.trim().length >= 3 && addressSuggestions.length) {
-                          setShowAddressSuggestions(true);
-                        }
-                      }}
-                      onChange={(e) => {
-                        setAddress(e.target.value);
-                        setCoordinates(null);
-                        setGeocodeError("");
-                        setShowAddressSuggestions(true);
-                      }}
-                      placeholder="Search area, street, landmark or address"
-                      required
-                    />
-
-                    {suggestionsLoading && (
-                      <div className="ai-address-loading">Searching addresses...</div>
-                    )}
-
-                    {showAddressSuggestions && addressSuggestions.length > 0 && (
-                      <div className="ai-address-suggestions">
-                        {addressSuggestions.map((item, index) => (
+                        {/* Mode buttons */}
+                        <div className="cc-mode-row">
                           <button
                             type="button"
-                            className="ai-address-suggestion"
-                            key={`${item.fullText}-${index}`}
-                            onClick={() => handleAddressSelect(item)}
+                            className={`cc-mode-btn ${
+                              locationMode === "address" ? "cc-mode-active" : ""
+                            }`}
+                            onClick={() => setLocationMode("address")}
                           >
-                            <span className="ai-suggestion-main">
-                              {item.mainText}
-                            </span>
-                            {item.secondaryText && (
-                              <span className="ai-suggestion-secondary">
-                                {item.secondaryText}
-                              </span>
-                            )}
+                            {translate("Search Address")}
                           </button>
-                        ))}
-                        <div className="ai-google-attribution">
-                          <img
-                            src="https://maps.gstatic.com/mapfiles/api-3/images/powered-by-google-on-white3.png"
-                            alt="Powered by Google"
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {placesError && (
-                    <small className="text-danger d-block mt-1">{placesError}</small>
-                  )}
-                </div>
-
-                <div className="col-md-3 d-flex align-items-end">
-                  <button
-                    type="button"
-                    className="btn btn-outline-primary w-100 ai-location-btn"
-                    onClick={handleGeocode}
-                    disabled={mapLoading}
-                  >
-                    {mapLoading ? "Finding..." : "Find Location"}
-                  </button>
-                </div>
-
-                {geocodeError && (
-                  <div className="col-12">
-                    <div className="alert alert-warning mb-0">
-                      {geocodeError}
-                    </div>
-                  </div>
-                )}
-
-                {mapEverOpened && (
-                  <div
-                    className="col-12"
-                    style={{ display: mapVisible ? "block" : "none" }}
-                  >
-                    <div className="ai-map-panel">
-                      <div className="ai-map-header">
-                        <div>
-                          <strong>Select Complaint Location</strong>
-                          <p className="text-muted small mb-0">
-                            Drag the marker or click on the map to select the exact location.
-                          </p>
+                          <button
+                            type="button"
+                            className={`cc-mode-btn ${
+                              locationMode === "map" ? "cc-mode-active" : ""
+                            }`}
+                            onClick={() => setLocationMode("map")}
+                          >
+                            {translate("Click on Map")}
+                          </button>
                         </div>
                         <button
                           type="button"
-                          className="btn btn-sm btn-outline-secondary"
-                          onClick={() => setMapVisible(false)}
+                          className={`cc-mode-btn cc-mode-full ${
+                            locationMode === "gps" ? "cc-mode-active" : ""
+                          }`}
+                          onClick={() => setLocationMode("gps")}
                         >
-                          Close Map
+                          {translate("Use my current location")}
                         </button>
+
+                        {/* --- Mode: Search Address --- */}
+                        <div
+                          style={{
+                            display:
+                              locationMode === "address" ? "block" : "none",
+                          }}
+                        >
+                          <div
+                            className="cc-address-block"
+                            ref={addressWrapperRef}
+                          >
+                            <div className="ai-address-autocomplete">
+                              <input
+                                type="text"
+                                className="form-control"
+                                value={address}
+                                autoComplete="off"
+                                onFocus={() => {
+                                  if (
+                                    address.trim().length >= 3 &&
+                                    addressSuggestions.length
+                                  ) {
+                                    setShowAddressSuggestions(true);
+                                  }
+                                }}
+                                onChange={(e) => {
+                                  setAddress(e.target.value);
+                                  setCoordinates(null);
+                                  setGeocodeError("");
+                                  setShowAddressSuggestions(true);
+                                }}
+                                placeholder={translate(
+                                  "E.g. Near Hiranandani Estate, Kasarvadavali gaon, Behind temple",
+                                )}
+                              />
+
+                              {suggestionsLoading && (
+                                <div className="ai-address-loading">
+                                  {translate("Searching addresses...")}
+                                </div>
+                              )}
+
+                              {showAddressSuggestions &&
+                                addressSuggestions.length > 0 && (
+                                  <div className="ai-address-suggestions">
+                                    {addressSuggestions.map((item, index) => (
+                                      <button
+                                        type="button"
+                                        className="ai-address-suggestion"
+                                        key={`${item.fullText}-${index}`}
+                                        onClick={() =>
+                                          handleAddressSelect(item)
+                                        }
+                                      >
+                                        <span className="ai-suggestion-main">
+                                          {item.mainText}
+                                        </span>
+                                        {item.secondaryText && (
+                                          <span className="ai-suggestion-secondary">
+                                            {item.secondaryText}
+                                          </span>
+                                        )}
+                                      </button>
+                                    ))}
+                                    <div className="ai-google-attribution">
+                                      <img
+                                        src="https://maps.gstatic.com/mapfiles/api-3/images/powered-by-google-on-white3.png"
+                                        alt="Powered by Google"
+                                      />
+                                    </div>
+                                  </div>
+                                )}
+                            </div>
+
+                            {placesError && (
+                              <small className="cc-error-text d-block mt-1">
+                                {placesError}
+                              </small>
+                            )}
+                          </div>
+
+                          <div className="cc-full-btn">
+                            <SaveButton
+                              type="button"
+                              text={
+                                mapLoading
+                                  ? translate("Finding...")
+                                  : translate("Search Address")
+                              }
+                              style={{ width: "100%" }}
+                              onClick={handleGeocode}
+                              disabled={mapLoading}
+                            />
+                          </div>
+
+                          <p className="cc-helper">
+                            {translate(
+                              "Start typing for address suggestions, or press Search to geocode as-is.",
+                            )}
+                          </p>
+                        </div>
+
+                        {/* --- Mode: Click on Map (UI only for now) --- */}
+                        {locationMode === "map" && (
+                          <p className="cc-helper cc-mode-note">
+                            {translate(
+                              "Click on the map to drop a pin on the problem location.",
+                            )}
+                          </p>
+                        )}
+
+                        {/* --- Mode: Current location (UI only for now) --- */}
+                        {locationMode === "gps" && (
+                          <p className="cc-helper cc-mode-note">
+                            {translate(
+                              "We will use your device GPS to detect your current location.",
+                            )}
+                          </p>
+                        )}
+
+                        {geocodeError && (
+                          <div className="cc-warning-box">{geocodeError}</div>
+                        )}
+
+                        {/* Google map (same refs / logic as before) */}
+                        {mapEverOpened && (
+                          <div
+                            className="ai-map-panel"
+                            style={{ display: mapVisible ? "block" : "none" }}
+                          >
+                            <div className="cc-map-header">
+                              <div>
+                                <strong>
+                                  {translate("Select Complaint Location")}
+                                </strong>
+                                <p className="cc-helper mb-0">
+                                  {translate(
+                                    "Drag the marker or click on the map to select the exact location.",
+                                  )}
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                className="cc-link-btn"
+                                onClick={() => setMapVisible(false)}
+                              >
+                                {translate("Close Map")}
+                              </button>
+                            </div>
+
+                            {mapLoading && (
+                              <div className="cc-info-text mb-2">
+                                {translate(
+                                  "Loading map / searching address...",
+                                )}
+                              </div>
+                            )}
+
+                            <div
+                              ref={mapElementRef}
+                              className="ai-google-map"
+                            />
+
+                            {coordinates && (
+                              <div className="ai-map-coordinates">
+                                <span>
+                                  <strong>{translate("Latitude")}:</strong>{" "}
+                                  {coordinates.latitude.toFixed(6)}
+                                </span>
+                                <span>
+                                  <strong>{translate("Longitude")}:</strong>{" "}
+                                  {coordinates.longitude.toFixed(6)}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </div>
+                    </div>
 
-                      {mapLoading && (
-                        <div className="text-primary small mb-2">
-                          Loading map / searching address...
+                    {/* Voice note */}
+                    <div className="col-12 col-md-6">
+                      <Label
+                        className="label1"
+                        text={<span>{translate("Voice Note")}</span>}
+                      />
+                      <div className="cc-voice-card">
+                        <span className="cc-voice-icon">
+                          <MicIcon />
+                        </span>
+                        <div className="cc-voice-text">
+                          <div className="cc-voice-title">
+                            {isRecording
+                              ? translate("Recording...")
+                              : translate("Tap to record")}
+                          </div>
+                          <div className="cc-voice-meta">
+                            {audioFile
+                              ? audioFile.name
+                              : translate("No recording")}
+                          </div>
+                        </div>
+                        {!isRecording ? (
+                          <SaveButton
+                            type="button"
+                            text={translate("Start")}
+                            style={{ width: "90px" }}
+                            onClick={startRecording}
+                          />
+                        ) : (
+                          <SaveButton
+                            type="button"
+                            text={translate("Stop")}
+                            style={{ width: "90px" }}
+                            onClick={stopRecording}
+                          />
+                        )}
+                      </div>
+                      {audioFile && (
+                        <button
+                          type="button"
+                          className="cc-link-btn cc-remove"
+                          onClick={() => setAudioFile(null)}
+                        >
+                          {translate("Remove Audio")}
+                        </button>
+                      )}
+                      <p className="cc-helper">
+                        {translate(
+                          "Can't type in English? Record your complaint in Hindi, Marathi, or Urdu — it will be transcribed automatically.",
+                        )}
+                      </p>
+                    </div>
+
+                    {/* Photo evidence */}
+                    <div className="col-12 col-md-6">
+                      <Label
+                        className="label1"
+                        text={
+                          <span>{translate("Photo Evidence (Optional)")}</span>
+                        }
+                      />
+                      <div className="cc-dropzone">
+                        <input
+                          type="file"
+                          className="cc-dropzone-input"
+                          accept="image/*"
+                          onChange={handleImageChange}
+                        />
+                        <span className="cc-dropzone-icon">
+                          <UploadIcon />
+                        </span>
+                        <div className="cc-dropzone-text">
+                          <strong>{translate("Click to upload")}</strong>{" "}
+                          {translate("or drag and drop")}
+                        </div>
+                        <div className="cc-dropzone-hint">
+                          {translate("PNG, JPG up to 5MB")}
+                        </div>
+                      </div>
+                      {imageFile && (
+                        <div className="cc-selected-file">
+                          <span>{imageFile.name}</span>
+                          <button
+                            type="button"
+                            className="cc-link-btn"
+                            onClick={() => setImageFile(null)}
+                          >
+                            {translate("Remove")}
+                          </button>
                         </div>
                       )}
+                    </div>
 
-                      <div ref={mapElementRef} className="ai-google-map" />
+                    <div className="col-12">
+                      <hr className="cc-divider" />
+                    </div>
 
-                      {coordinates && (
-                        <div className="ai-map-coordinates mt-3">
-                          <span>
-                            <strong>Latitude:</strong> {coordinates.latitude.toFixed(6)}
-                          </span>
-                          <span>
-                            <strong>Longitude:</strong> {coordinates.longitude.toFixed(6)}
-                          </span>
+                    <div className="col-12 cc-security">
+                      <div className="cc-security-title">
+                        {translate("Security Verification")}
+                      </div>
+                      <div className="d-flex justify-content-center">
+                        <TurnstileCaptcha
+                          ref={turnstileRef}
+                          onVerify={(token) => setTurnstileToken(token)}
+                          onExpire={() => setTurnstileToken("")}
+                          onError={(code) => {
+                            console.error("Turnstile error code:", code);
+                            setTurnstileToken("");
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {errorMessage && (
+                      <div className="col-12">
+                        <div className="cc-alert cc-alert-error">
+                          {errorMessage}
                         </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                <div className="col-12">
-                  <hr />
-                  <h6>Attachments</h6>
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label">Upload Image</label>
-
-                  <input
-                    type="file"
-                    className="form-control"
-                    accept="image/*"
-                    onChange={handleImageChange}
-                  />
-
-                  {imageFile && (
-                    <small className="text-success d-block mt-1">
-                      Selected: {imageFile.name}
-                      <button
-                        type="button"
-                        className="btn btn-sm btn-link text-danger"
-                        onClick={() => setImageFile(null)}
-                      >
-                        Remove
-                      </button>
-                    </small>
-                  )}
-                </div>
-
-                <div className="col-md-6">
-                  <label className="form-label">Voice Complaint</label>
-
-                  <div className="d-flex flex-wrap gap-2">
-                    {!isRecording ? (
-                      <button
-                        type="button"
-                        className="btn btn-outline-primary"
-                        onClick={startRecording}
-                      >
-                        Start Recording
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={stopRecording}
-                      >
-                        Stop Recording
-                      </button>
+                      </div>
                     )}
 
-                    {audioFile && (
-                      <button
-                        type="button"
-                        className="btn btn-outline-danger"
-                        onClick={() => setAudioFile(null)}
-                      >
-                        Remove Audio
-                      </button>
+                    {successMessage && (
+                      <div className="col-12">
+                        <div className="cc-alert cc-alert-success">
+                          {successMessage}
+                        </div>
+                      </div>
                     )}
-                  </div>
 
-                  {audioFile && (
-                    <small className="text-success d-block mt-2">
-                      Recorded: {audioFile.name}
-                    </small>
-                  )}
-                </div>
-
-                {errorMessage && (
-                  <div className="col-12">
-                    <div className="alert alert-danger">
-                      {errorMessage}
+                    {/* Actions */}
+                    <div className="col-12 cc-actions">
+                      <div className="cc-actions-main">
+                        <SaveButton
+                          type="submit"
+                          text={
+                            submitting
+                              ? translate("Submitting Complaint...")
+                              : translate("Submit Complaint")
+                          }
+                          style={{ width: "100%" }}
+                          disabled={
+                            submitting || isRecording || !turnstileToken
+                          }
+                        />
+                      </div>
+                      <SaveButton
+                        type="button"
+                        text={translate("Reset")}
+                        style={{ width: "110px" }}
+                        onClick={resetForm}
+                        disabled={submitting}
+                      />
                     </div>
+                  </div>
+                </form>
+              </div>
+            </>
+          )}
+
+          {/* ================= STATUS SCREEN ================= */}
+          {activeScreen === "status" && (
+            <>
+              <div className="cc-page-head">
+                <h3 className="cc-title">
+                  {translate("Check Complaint Status")}
+                </h3>
+                <p className="cc-subtitle">
+                  {translate("Enter your Complaint ID to track its progress.")}
+                </p>
+              </div>
+
+              <div className="cc-card">
+                <form onSubmit={handleStatusSearch}>
+                  <div className="row g-3 align-items-end">
+                    <div className="col-12 col-md-8">
+                      <Label
+                        className="label1"
+                        text={<span>{translate("Complaint ID")} :</span>}
+                      />
+                      <input
+                        type="text"
+                        className="form-control"
+                        placeholder={translate("Enter Complaint ID")}
+                        value={searchComplaintId}
+                        onChange={(e) => setSearchComplaintId(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="col-12 col-md-4">
+                      <SaveButton
+                        type="submit"
+                        text={
+                          statusLoading
+                            ? translate("Searching...")
+                            : translate("Search Status")
+                        }
+                        style={{ width: "100%" }}
+                        disabled={statusLoading}
+                      />
+                    </div>
+                  </div>
+                </form>
+
+                {statusError && (
+                  <div className="cc-alert cc-alert-error mt-3">
+                    {statusError}
                   </div>
                 )}
 
-                {successMessage && (
-                  <div className="col-12">
-                    <div className="alert alert-success">
-                      {successMessage}
-                    </div>
-                  </div>
-                )}
-
-                <div className="col-12 d-flex gap-2 mt-4">
-                  <button
-                    type="submit"
-                    className="btn btn-primary"
-                    disabled={submitting || isRecording}
-                  >
-                    {submitting
-                      ? "Submitting Complaint..."
-                      : "Submit Complaint"}
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn btn-secondary"
-                    onClick={resetForm}
-                    disabled={submitting}
-                  >
-                    Reset
-                  </button>
-                </div>
+                {renderStatus(complaintStatus)}
               </div>
-            </form>
-          </div>
+            </>
+          )}
         </div>
-      )}
-
-      {activeScreen === "status" && (
-        <div className="ai-complaint-card">
-          <div className="ai-card-header">
-            <h5 className="mb-0">Check Complaint Status</h5>
-          </div>
-
-          <div className="ai-card-body">
-            <form onSubmit={handleStatusSearch}>
-              <div className="row g-2">
-                <div className="col-md-9">
-                  <input
-                    type="text"
-                    className="form-control"
-                    placeholder="Enter Complaint ID"
-                    value={searchComplaintId}
-                    onChange={(e) =>
-                      setSearchComplaintId(e.target.value)
-                    }
-                  />
-                </div>
-
-                <div className="col-md-3">
-                  <button
-                    type="submit"
-                    className="btn btn-primary w-100"
-                    disabled={statusLoading}
-                  >
-                    {statusLoading ? "Searching..." : "Search Status"}
-                  </button>
-                </div>
-              </div>
-            </form>
-
-            {statusError && (
-              <div className="alert alert-danger mt-3">
-                {statusError}
-              </div>
-            )}
-
-            {renderStatus(complaintStatus)}
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   );
 };
