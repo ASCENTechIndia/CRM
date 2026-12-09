@@ -1,4 +1,5 @@
-
+/* Same simple look as CitizenDashboardAi / CitizenDashboardStatusAi.
+   Change --cc-accent to your project's theme color if you want. */
 .form-container {
   --cc-accent: #333;
   --cc-border: #e3e3e3;
@@ -6,7 +7,7 @@
 }
 
 .cc-wrapper {
-  max-width: 780px;
+  max-width: 680px;
   margin: 0 auto;
 }
 
@@ -432,4 +433,63 @@
     min-width: 0;
     width: 100%;
   }
+}
+
+/* Confirmed location card */
+.cc-confirm-card {
+  margin-top: 10px;
+  padding: 14px;
+  background: #e8f5e9;
+  border: 1px solid #c8e6c9;
+  border-radius: 8px;
+}
+.cc-confirm-warn {
+  background: #fff8e1;
+  border-color: #f0e0a0;
+}
+.cc-confirm-title {
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #1b5e20;
+}
+.cc-confirm-warn .cc-confirm-title {
+  color: #8a6d00;
+}
+.cc-confirm-ward {
+  background: #fff;
+  border: 1px solid #c8e6c9;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.cc-confirm-address {
+  font-size: 14px;
+  color: #1b5e20;
+}
+.cc-confirm-pin {
+  margin-right: 6px;
+}
+.cc-confirm-coords {
+  font-size: 12px;
+  color: var(--cc-muted);
+  margin: 4px 0 12px;
+}
+.cc-confirm-note {
+  font-size: 12px;
+  color: #8a6d00;
+  margin-bottom: 10px;
+}
+.cc-confirm-clear {
+  width: 100%;
+  padding: 8px 12px;
+  background: #f1f3f5;
+  border: 1px solid var(--cc-border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cc-confirm-clear:hover {
+  background: #e7eaed;
 }

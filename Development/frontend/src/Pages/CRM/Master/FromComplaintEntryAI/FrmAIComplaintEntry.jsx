@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { setOptions, importLibrary } from "@googlemaps/js-api-loader";
 import { useAuth } from "../../../../Context/AuthContext";
 import Navbar from "../../../../HOC/Navbar/Navbar";
 import Header from "../../../../HOC/Header/Header";
@@ -12,6 +11,7 @@ import {
   createAIComplaint,
   uploadComplaintAttachment,
   getAIComplaintStatus,
+  geocodeComplaintAddress,
 } from "../../../../../aiComplaintApi";
 import "./FrmAIComplaintEntry.css";
 import { useAIAuth } from "../../../../Context/AIAuthContext";
@@ -19,37 +19,6 @@ import TurnstileCaptcha from "../../../../Components/TurnstileCaptcha/TurnstileC
 
 const getResponseData = (response) =>
   response?.data?.data || response?.data || {};
-
-const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-let googleMapsLoaderPromise;
-
-const loadGoogleMaps = async () => {
-  if (!GOOGLE_MAPS_API_KEY) {
-    throw new Error(
-      "Google Maps API key is missing. Configure VITE_GOOGLE_MAPS_API_KEY.",
-    );
-  }
-
-  if (!googleMapsLoaderPromise) {
-    setOptions({ key: GOOGLE_MAPS_API_KEY, v: "weekly" });
-    googleMapsLoaderPromise = Promise.all([
-      importLibrary("maps"),
-      importLibrary("geocoding"),
-    ]);
-  }
-
-  return googleMapsLoaderPromise;
-};
-
-const getUserName = (user) =>
-  user?.name || user?.citizenName || user?.fullName || user?.userName || "";
-
-const getUserMobile = (user) =>
-  user?.mobileNumber ||
-  user?.mobile ||
-  user?.phone ||
-  user?.contactNumber ||
-  "";
 
 const normalizeCoordinates = (data) => {
   const result = data?.data || data?.result || data?.location || data;
@@ -141,26 +110,11 @@ const FrmAIComplaintEntry = () => {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState("");
 
-  // Google Maps picker (loaded only when Find Location is clicked)
+  // Address search (backend geocode API)
   const [coordinates, setCoordinates] = useState(null);
-  const [mapVisible, setMapVisible] = useState(false);
-  const [mapEverOpened, setMapEverOpened] = useState(false);
-  const [mapLoading, setMapLoading] = useState(false);
+  const [geoResult, setGeoResult] = useState(null);
+  const [geoLoading, setGeoLoading] = useState(false);
   const [geocodeError, setGeocodeError] = useState("");
-
-  // Google Places autocomplete
-  const [addressSuggestions, setAddressSuggestions] = useState([]);
-  const [suggestionsLoading, setSuggestionsLoading] = useState(false);
-  const [showAddressSuggestions, setShowAddressSuggestions] = useState(false);
-  const [placesError, setPlacesError] = useState("");
-  const autocompleteSessionRef = useRef(null);
-  const autocompleteRequestRef = useRef(0);
-  const addressWrapperRef = useRef(null);
-
-  const mapElementRef = useRef(null);
-  const mapInstanceRef = useRef(null);
-  const markerInstanceRef = useRef(null);
-  const geocoderInstanceRef = useRef(null);
 
   // Attachments
   const [imageFile, setImageFile] = useState(null);
@@ -233,241 +187,53 @@ const FrmAIComplaintEntry = () => {
     return () => clearTimeout(timer);
   }, [description]);
 
-  // Fetch Google Places suggestions while the citizen types.
-  useEffect(() => {
-    const query = address.trim();
+  // Search the typed address using the backend geocode API.
+  const handleAddressSearch = async () => {
+    const text = address.trim();
 
-    if (query.length < 3) {
-      setAddressSuggestions([]);
-      setShowAddressSuggestions(false);
-      setSuggestionsLoading(false);
-      setPlacesError("");
-      return;
-    }
-
-    const requestId = ++autocompleteRequestRef.current;
-
-    const timer = setTimeout(async () => {
-      try {
-        setSuggestionsLoading(true);
-        setPlacesError("");
-
-        await loadGoogleMaps();
-        const { AutocompleteSuggestion, AutocompleteSessionToken } =
-          await importLibrary("places");
-
-        if (!autocompleteSessionRef.current) {
-          autocompleteSessionRef.current = new AutocompleteSessionToken();
-        }
-
-        const { suggestions = [] } =
-          await AutocompleteSuggestion.fetchAutocompleteSuggestions({
-            input: query,
-            sessionToken: autocompleteSessionRef.current,
-            includedRegionCodes: ["in"],
-            language: "en",
-            region: "IN",
-            // Bias results toward Ahilyanagar while still allowing other Indian addresses.
-            locationBias: {
-              circle: {
-                center: { lat: 19.0948, lng: 74.748 },
-                radius: 30000,
-              },
-            },
-          });
-
-        if (requestId !== autocompleteRequestRef.current) return;
-
-        const predictions = suggestions
-          .filter((item) => item.placePrediction)
-          .map((item) => {
-            const prediction = item.placePrediction;
-            return {
-              prediction,
-              mainText:
-                prediction.structuredFormat?.mainText?.text ||
-                prediction.text?.toString() ||
-                "",
-              secondaryText:
-                prediction.structuredFormat?.secondaryText?.text || "",
-              fullText: prediction.text?.toString() || "",
-            };
-          });
-
-        setAddressSuggestions(predictions);
-        setShowAddressSuggestions(predictions.length > 0);
-      } catch (error) {
-        if (requestId !== autocompleteRequestRef.current) return;
-        console.error("Google Places autocomplete error:", error);
-        setAddressSuggestions([]);
-        setShowAddressSuggestions(false);
-        setPlacesError(
-          "Unable to load address suggestions. Check Places API access.",
-        );
-      } finally {
-        if (requestId === autocompleteRequestRef.current) {
-          setSuggestionsLoading(false);
-        }
-      }
-    }, 300);
-
-    return () => clearTimeout(timer);
-  }, [address]);
-
-  // Close the suggestions when the user clicks outside the address control.
-  useEffect(() => {
-    const handleOutsideClick = (event) => {
-      if (
-        addressWrapperRef.current &&
-        !addressWrapperRef.current.contains(event.target)
-      ) {
-        setShowAddressSuggestions(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, []);
-
-  // Select a prediction and retrieve its formatted address and coordinates.
-  const handleAddressSelect = async (item) => {
-    try {
-      setPlacesError("");
-      setSuggestionsLoading(true);
-
-      const place = item.prediction.toPlace();
-      await place.fetchFields({
-        fields: ["formattedAddress", "location", "displayName"],
-      });
-
-      const selectedAddress =
-        place.formattedAddress || item.fullText || item.mainText;
-
-      setAddress(selectedAddress);
-
-      if (place.location) {
-        setCoordinates({
-          latitude: place.location.lat(),
-          longitude: place.location.lng(),
-        });
-      } else {
-        setCoordinates(null);
-      }
-
-      // Place Details completes the current autocomplete session.
-      autocompleteSessionRef.current = null;
-      setAddressSuggestions([]);
-      setShowAddressSuggestions(false);
-    } catch (error) {
-      console.error("Google Place selection error:", error);
-      setPlacesError(
-        "Unable to retrieve the selected address. Please try again.",
-      );
-    } finally {
-      setSuggestionsLoading(false);
-    }
-  };
-
-  // Open Google Maps on demand and search the complaint address.
-  const handleGeocode = async () => {
-    if (!address.trim()) {
+    if (!text) {
       setGeocodeError("Please enter an address.");
       return;
     }
 
-    setMapVisible(true);
-    setMapEverOpened(true);
-    setMapLoading(true);
-    setGeocodeError("");
-
     try {
-      const [{ Map }, { Geocoder }] = await loadGoogleMaps();
+      setGeoLoading(true);
+      setGeocodeError("");
 
-      // Let React render the map container before creating the map.
-      await new Promise((resolve) => requestAnimationFrame(resolve));
+      const response = await geocodeComplaintAddress(text);
+      const geo = getResponseData(response);
 
-      if (!mapInstanceRef.current) {
-        const initialPosition = coordinates
-          ? { lat: coordinates.latitude, lng: coordinates.longitude }
-          : { lat: 19.0948, lng: 74.748 };
-
-        mapInstanceRef.current = new Map(mapElementRef.current, {
-          center: initialPosition,
-          zoom: 14,
-          mapTypeControl: true,
-          streetViewControl: false,
-          fullscreenControl: true,
-        });
-
-        geocoderInstanceRef.current = new Geocoder();
-
-        markerInstanceRef.current = new google.maps.Marker({
-          map: mapInstanceRef.current,
-          position: initialPosition,
-          draggable: true,
-          title: "Drag to select complaint location",
-        });
-
-        markerInstanceRef.current.addListener("dragend", (event) => {
-          if (!event.latLng) return;
-          setCoordinates({
-            latitude: event.latLng.lat(),
-            longitude: event.latLng.lng(),
-          });
-        });
-
-        mapInstanceRef.current.addListener("click", (event) => {
-          if (!event.latLng) return;
-          markerInstanceRef.current.setPosition(event.latLng);
-          setCoordinates({
-            latitude: event.latLng.lat(),
-            longitude: event.latLng.lng(),
-          });
-        });
-      }
-
-      const result = await geocoderInstanceRef.current.geocode({
-        address: address.trim(),
-        region: "IN",
-      });
-
-      if (!result.results?.length) {
+      const coords = normalizeCoordinates(geo);
+      if (!coords) {
         throw new Error(
-          "Address not found. Drag the marker or click the map to select a location.",
+          "Address not found. Please try a more specific address.",
         );
       }
 
-      const location = result.results[0].geometry.location;
-      mapInstanceRef.current.setCenter(location);
-      mapInstanceRef.current.setZoom(17);
-      markerInstanceRef.current.setPosition(location);
-
-      setCoordinates({
-        latitude: location.lat(),
-        longitude: location.lng(),
-      });
+      setGeoResult(geo);
+      setCoordinates(coords);
+      setAddress(geo.display_name_en || geo.display_name || text);
     } catch (error) {
-      console.error("Google Maps location error:", error);
+      console.error("Geocode error:", error);
+      setGeoResult(null);
+      setCoordinates(null);
       setGeocodeError(
-        error?.message ||
-          "Unable to load Google Maps. Check your API key, billing, and enabled APIs.",
+        error?.response?.data?.message ||
+          error?.message ||
+          "Unable to find this location. Please try again.",
       );
     } finally {
-      setMapLoading(false);
+      setGeoLoading(false);
     }
   };
 
-  // Clean up map listeners and marker when the component unmounts.
-  useEffect(() => {
-    return () => {
-      if (mapInstanceRef.current && window.google?.maps?.event) {
-        window.google.maps.event.clearInstanceListeners(mapInstanceRef.current);
-      }
-      if (markerInstanceRef.current) {
-        markerInstanceRef.current.setMap(null);
-      }
-    };
-  }, []);
+  // Clear the confirmed location so the user can search again.
+  const handleClearLocation = () => {
+    setGeoResult(null);
+    setAddress("");
+    setCoordinates(null);
+    setGeocodeError("");
+  };
 
   // Select image.
   const handleImageChange = (event) => {
@@ -569,10 +335,10 @@ const FrmAIComplaintEntry = () => {
       return;
     }
 
-    if (!turnstileToken) {
-      setErrorMessage("Please complete the security verification.");
-      return;
-    }
+    // if (!turnstileToken) {
+    //   setErrorMessage("Please complete the security verification.");
+    //   return;
+    // }
 
     try {
       setSubmitting(true);
@@ -590,8 +356,6 @@ const FrmAIComplaintEntry = () => {
         turnstile_token: turnstileToken,
       };
 
-      console.log("payload :", payload);
-      // return;
       const response = await createAIComplaint(payload);
       const result = getResponseData(response);
 
@@ -669,7 +433,7 @@ const FrmAIComplaintEntry = () => {
     setDescription("");
     setLocationPreview(null);
     setCoordinates(null);
-    setMapVisible(false);
+    setGeoResult(null);
     setImageFile(null);
     setAudioFile(null);
     setGeocodeError("");
@@ -916,7 +680,6 @@ const FrmAIComplaintEntry = () => {
                         )}
                       </button>
 
-                      {/* Panel stays mounted (only hidden) so the Google map keeps its container */}
                       <div
                         className="cc-location-panel"
                         style={{
@@ -970,99 +733,105 @@ const FrmAIComplaintEntry = () => {
                               locationMode === "address" ? "block" : "none",
                           }}
                         >
-                          <div
-                            className="cc-address-block"
-                            ref={addressWrapperRef}
-                          >
-                            <div className="ai-address-autocomplete">
-                              <input
-                                type="text"
-                                className="form-control"
-                                value={address}
-                                autoComplete="off"
-                                onFocus={() => {
-                                  if (
-                                    address.trim().length >= 3 &&
-                                    addressSuggestions.length
-                                  ) {
-                                    setShowAddressSuggestions(true);
-                                  }
-                                }}
-                                onChange={(e) => {
-                                  setAddress(e.target.value);
-                                  setCoordinates(null);
-                                  setGeocodeError("");
-                                  setShowAddressSuggestions(true);
-                                }}
-                                placeholder={translate(
-                                  "E.g. Near Hiranandani Estate, Kasarvadavali gaon, Behind temple",
-                                )}
-                              />
+                          {!geoResult && (
+                            <>
+                              <div className="cc-address-block">
+                                <input
+                                  type="text"
+                                  className="form-control"
+                                  value={address}
+                                  autoComplete="off"
+                                  onChange={(e) => {
+                                    setAddress(e.target.value);
+                                    setCoordinates(null);
+                                    setGeocodeError("");
+                                  }}
+                                  onKeyDown={(e) => {
+                                    // Enter should search, not submit the complaint form
+                                    if (e.key === "Enter") {
+                                      e.preventDefault();
+                                      handleAddressSearch();
+                                    }
+                                  }}
+                                  placeholder={translate(
+                                    "E.g. Near Hiranandani Estate, Kasarvadavali gaon, Behind temple",
+                                  )}
+                                />
+                              </div>
 
-                              {suggestionsLoading && (
-                                <div className="ai-address-loading">
-                                  {translate("Searching addresses...")}
+                              <div className="cc-full-btn">
+                                <SaveButton
+                                  type="button"
+                                  text={
+                                    geoLoading
+                                      ? translate("Finding...")
+                                      : translate("Search Address")
+                                  }
+                                  style={{ width: "100%" }}
+                                  onClick={handleAddressSearch}
+                                  disabled={geoLoading}
+                                />
+                              </div>
+
+                              <p className="cc-helper">
+                                {translate(
+                                  "Type your address or landmark and press Search.",
+                                )}
+                              </p>
+                            </>
+                          )}
+
+                          {geocodeError && (
+                            <div className="cc-warning-box">{geocodeError}</div>
+                          )}
+
+                          {/* Confirmed location card */}
+                          {geoResult && (
+                            <div
+                              className={`cc-confirm-card ${
+                                geoResult.outside_area ? "cc-confirm-warn" : ""
+                              }`}
+                            >
+                              <div className="cc-confirm-title">
+                                {geoResult.outside_area
+                                  ? `⚠ ${translate("Outside service area")}`
+                                  : `✓ ${translate("Location confirmed")}`}
+                              </div>
+
+                              <div className="cc-confirm-ward">
+                                {geoResult.ward_matched
+                                  ? `${geoResult.ward_name} — ${geoResult.matched_locality}`
+                                  : translate("Ward could not be matched")}
+                              </div>
+
+                              <div className="cc-confirm-address">
+                                <span className="cc-confirm-pin">📍</span>
+                                {geoResult.display_name_en ||
+                                  geoResult.display_name}
+                              </div>
+
+                              <div className="cc-confirm-coords">
+                                ({Number(geoResult.latitude).toFixed(4)},{" "}
+                                {Number(geoResult.longitude).toFixed(4)})
+                              </div>
+
+                              {geoResult.needs_review && (
+                                <div className="cc-confirm-note">
+                                  {translate(
+                                    "This location will be reviewed manually.",
+                                  )}
                                 </div>
                               )}
 
-                              {showAddressSuggestions &&
-                                addressSuggestions.length > 0 && (
-                                  <div className="ai-address-suggestions">
-                                    {addressSuggestions.map((item, index) => (
-                                      <button
-                                        type="button"
-                                        className="ai-address-suggestion"
-                                        key={`${item.fullText}-${index}`}
-                                        onClick={() =>
-                                          handleAddressSelect(item)
-                                        }
-                                      >
-                                        <span className="ai-suggestion-main">
-                                          {item.mainText}
-                                        </span>
-                                        {item.secondaryText && (
-                                          <span className="ai-suggestion-secondary">
-                                            {item.secondaryText}
-                                          </span>
-                                        )}
-                                      </button>
-                                    ))}
-                                    <div className="ai-google-attribution">
-                                      <img
-                                        src="https://maps.gstatic.com/mapfiles/api-3/images/powered-by-google-on-white3.png"
-                                        alt="Powered by Google"
-                                      />
-                                    </div>
-                                  </div>
-                                )}
+                              <button
+                                type="button"
+                                className="cc-confirm-clear"
+                                onClick={handleClearLocation}
+                              >
+                                {translate("Clear & select different location")}
+                              </button>
                             </div>
-
-                            {placesError && (
-                              <small className="cc-error-text d-block mt-1">
-                                {placesError}
-                              </small>
-                            )}
-                          </div>
-
-                          <div className="cc-full-btn">
-                            <SaveButton
-                              type="button"
-                              text={
-                                mapLoading
-                                  ? translate("Finding...")
-                                  : translate("Search Address")
-                              }
-                              style={{ width: "100%" }}
-                              onClick={handleGeocode}
-                              disabled={mapLoading}
-                            />
-                          </div>
-
-                          <p className="cc-helper">
-                            {translate(
-                              "Start typing for address suggestions, or press Search to geocode as-is.",
-                            )}
-                          </p>
+                          )}
                         </div>
 
                         {/* --- Mode: Click on Map (UI only for now) --- */}
@@ -1081,64 +850,6 @@ const FrmAIComplaintEntry = () => {
                               "We will use your device GPS to detect your current location.",
                             )}
                           </p>
-                        )}
-
-                        {geocodeError && (
-                          <div className="cc-warning-box">{geocodeError}</div>
-                        )}
-
-                        {/* Google map (same refs / logic as before) */}
-                        {mapEverOpened && (
-                          <div
-                            className="ai-map-panel"
-                            style={{ display: mapVisible ? "block" : "none" }}
-                          >
-                            <div className="cc-map-header">
-                              <div>
-                                <strong>
-                                  {translate("Select Complaint Location")}
-                                </strong>
-                                <p className="cc-helper mb-0">
-                                  {translate(
-                                    "Drag the marker or click on the map to select the exact location.",
-                                  )}
-                                </p>
-                              </div>
-                              <button
-                                type="button"
-                                className="cc-link-btn"
-                                onClick={() => setMapVisible(false)}
-                              >
-                                {translate("Close Map")}
-                              </button>
-                            </div>
-
-                            {mapLoading && (
-                              <div className="cc-info-text mb-2">
-                                {translate(
-                                  "Loading map / searching address...",
-                                )}
-                              </div>
-                            )}
-
-                            <div
-                              ref={mapElementRef}
-                              className="ai-google-map"
-                            />
-
-                            {coordinates && (
-                              <div className="ai-map-coordinates">
-                                <span>
-                                  <strong>{translate("Latitude")}:</strong>{" "}
-                                  {coordinates.latitude.toFixed(6)}
-                                </span>
-                                <span>
-                                  <strong>{translate("Longitude")}:</strong>{" "}
-                                  {coordinates.longitude.toFixed(6)}
-                                </span>
-                              </div>
-                            )}
-                          </div>
                         )}
                       </div>
                     </div>
@@ -1286,7 +997,7 @@ const FrmAIComplaintEntry = () => {
                           }
                           style={{ width: "100%" }}
                           disabled={
-                            submitting || isRecording || !turnstileToken
+                            submitting || isRecording
                           }
                         />
                       </div>
