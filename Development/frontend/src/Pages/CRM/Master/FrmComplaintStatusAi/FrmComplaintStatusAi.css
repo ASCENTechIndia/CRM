@@ -1,0 +1,115 @@
+.cr-wrapper {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.cr-card {
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+  padding: 28px 24px;
+}
+
+.cr-message {
+  text-align: center;
+  margin: 24px 0;
+  color: #555;
+}
+
+.cr-alert-error {
+  padding: 10px 14px;
+  background: #fdecea;
+  border: 1px solid #f5c6cb;
+  border-radius: 6px;
+  color: #a12a1f;
+  font-size: 14px;
+}
+
+/* Header */
+.cr-head {
+  text-align: center;
+  margin-bottom: 20px;
+}
+.cr-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e8f5e9;
+  color: #2e7d32;
+  margin-bottom: 12px;
+}
+.cr-title {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.cr-subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #555;
+}
+
+/* Complaint id box */
+.cr-id-box {
+  text-align: center;
+  padding: 16px;
+  background: #f8f8f8;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+}
+.cr-id-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b6b6b;
+}
+.cr-id-value {
+  margin-top: 4px;
+  font-family: monospace;
+  font-size: 24px;
+  font-weight: 700;
+  color: #222;
+  word-break: break-all;
+}
+
+.cr-divider {
+  margin: 20px 0;
+}
+
+/* Detail rows */
+.cr-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.cr-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 14px;
+}
+.cr-row-label {
+  color: #555;
+}
+.cr-row-value {
+  font-weight: 600;
+  color: #222;
+  text-align: right;
+}
+
+/* Buttons */
+.cr-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+@media (max-width: 576px) {
+  .cr-actions {
+    grid-template-columns: 1fr;
+  }
+}

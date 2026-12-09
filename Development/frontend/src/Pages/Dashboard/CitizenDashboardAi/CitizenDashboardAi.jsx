@@ -137,7 +137,7 @@ const CitizenDashboardAi = () => {
 
     if (!id) return;
 
-    navigate("/citizen/complaint-status-ai", {
+    navigate("/citizen/citizen-status-ai", {
       state: {
         complaintId: id,
       },

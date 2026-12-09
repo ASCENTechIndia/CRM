@@ -93,6 +93,11 @@ export const getCitizenAIComplaintStatus = (complaintId) =>
     `/citizen/complaints/${encodeURIComponent(complaintId)}/status`
   );
 
+export const getComplaintStatusAi = (complaintId) =>
+  aiComplaintApi.get(
+    `/complaints/${encodeURIComponent(complaintId)}/status`
+  );
+
 // Get citizen complaint attachments
 export const getCitizenAIComplaintAttachments = (complaintId) =>
   aiComplaintApi.get(
