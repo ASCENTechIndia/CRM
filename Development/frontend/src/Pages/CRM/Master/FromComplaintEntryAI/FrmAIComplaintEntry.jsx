@@ -368,6 +368,7 @@ const FrmAIComplaintEntry = () => {
       setComplaintId(newComplaintId);
 
       // Upload selected files after complaint creation.
+      console.log("")
       const attachments = [imageFile, audioFile].filter(Boolean);
 
       for (const file of attachments) {
