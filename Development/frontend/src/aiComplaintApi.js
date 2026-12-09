@@ -5,26 +5,56 @@ const aiComplaintApi = axios.create({
   baseURL: import.meta.env.VITE_AI_API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
-    "x-client-slug": import.meta.env.VITE_AI_CLIENT_SLUG || "ahilyanagar",
   },
 });
 
-// Read the latest AI token for every request.
+// Read the latest token and municipality for every request.
 aiComplaintApi.interceptors.request.use((config) => {
   const token = localStorage.getItem("aiToken");
 
-  if (token) {
-    config.headers.Authorization = `Bearer ${import.meta.env.VITE_AI_TOKEN}`;
+  let municipality =
+    import.meta.env.VITE_AI_CLIENT_SLUG || "ahilyanagar";
+
+  try {
+    const citizen = JSON.parse(
+      localStorage.getItem("aiCitizen") || "null"
+    );
+
+    municipality = citizen?.municipality || municipality;
+  } catch (error) {
+    console.error("Unable to read AI citizen profile:", error);
   }
+
+  config.headers = config.headers || {};
+
+  // Dynamic municipality
+  config.headers["x-client-slug"] = municipality;
+
+  // Dynamic AI token
+  if (config.skipAIAuth) {
+  delete config.headers.Authorization;
+} else if (token) {
+  config.headers.Authorization = `Bearer ${token}`;
+} else {
+  delete config.headers.Authorization;
+}
 
   return config;
 });
 
+// Citizen Login
+export const citizenLogin = (payload) =>
+  aiComplaintApi.post("/auth/citizen/login", payload, {
+    skipAIAuth: true,
+  });
+
+// Preview Complaint Location
 export const previewComplaintLocation = (description) =>
   aiComplaintApi.post("/complaints/preview-location", {
     description,
   });
 
+// Geocode Complaint Address
 export const geocodeComplaintAddress = (address) =>
   aiComplaintApi.post("/complaints/geocode", null, {
     params: {
@@ -33,9 +63,11 @@ export const geocodeComplaintAddress = (address) =>
     },
   });
 
+// Create Complaint
 export const createAIComplaint = (payload) =>
   aiComplaintApi.post("/complaints", payload);
 
+// Upload Complaint Attachment
 export const uploadComplaintAttachment = (complaintId, file) => {
   const formData = new FormData();
   formData.append("file", file);
@@ -46,6 +78,7 @@ export const uploadComplaintAttachment = (complaintId, file) => {
   );
 };
 
+// Get Complaint Status
 export const getAIComplaintStatus = (complaintId) =>
   aiComplaintApi.get(
     `/complaints/${encodeURIComponent(complaintId)}/status`

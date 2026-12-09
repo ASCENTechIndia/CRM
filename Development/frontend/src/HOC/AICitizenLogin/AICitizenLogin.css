@@ -1,0 +1,243 @@
+.ai-login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: #f1f5f3;
+  box-sizing: border-box;
+}
+
+.ai-login-card {
+  width: 100%;
+  max-width: 430px;
+  padding: 32px;
+  background: #fff;
+  border: 1px solid #e0e8e5;
+  border-radius: 22px;
+  box-shadow: 0 12px 35px rgba(25, 75, 61, 0.07);
+  box-sizing: border-box;
+}
+
+.ai-login-brand {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.ai-login-logo {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 18px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #207561;
+  border-radius: 13px;
+  font-size: 19px;
+  font-weight: 800;
+  box-shadow: 0 5px 10px rgba(32, 117, 97, 0.18);
+}
+
+.ai-login-brand h1 {
+  margin: 0 0 6px;
+  color: #202b28;
+  font-size: 20px;
+  font-weight: 750;
+}
+
+.ai-login-brand p {
+  margin: 0;
+  color: #718096;
+  font-size: 12px;
+}
+
+.ai-login-municipality {
+  min-height: 52px;
+  padding: 10px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #dce5e2;
+  border-radius: 11px;
+  margin-bottom: 18px;
+}
+
+.ai-login-municipality div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ai-login-municipality small,
+.ai-login-field label {
+  color: #718096;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.35px;
+}
+
+.ai-login-municipality strong {
+  color: #26332f;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.ai-login-municipality span {
+  color: #207561;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ai-login-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  margin-bottom: 26px;
+  background: #f0f4f7;
+  border-radius: 11px;
+  text-align: center;
+  font-size: 12px;
+}
+
+.ai-login-tabs span {
+  padding: 9px;
+  color: #718096;
+  border-radius: 8px;
+}
+
+.ai-login-tabs .active {
+  color: #26332f;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.ai-login-tabs .disabled {
+  cursor: not-allowed;
+}
+
+.ai-login-field {
+  margin-bottom: 17px;
+}
+
+.ai-login-field > label,
+.ai-login-password-label label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.ai-login-field input {
+  width: 100%;
+  height: 45px;
+  padding: 0 13px;
+  border: 1px solid #d9e2ed;
+  border-radius: 10px;
+  outline: none;
+  color: #26332f;
+  background: #fff;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+.ai-login-field input:focus {
+  border-color: #207561;
+  box-shadow: 0 0 0 3px rgba(32, 117, 97, 0.1);
+}
+
+.ai-login-field input::placeholder {
+  color: #9aabc0;
+}
+
+.ai-login-password-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.ai-login-password-label label {
+  margin-bottom: 8px;
+}
+
+.ai-forgot-button {
+  padding: 0;
+  margin-bottom: 8px;
+  border: 0;
+  background: transparent;
+  color: #207561;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ai-password-wrap {
+  position: relative;
+}
+
+.ai-password-wrap input {
+  padding-right: 58px;
+}
+
+.ai-password-wrap button {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #207561;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ai-login-submit {
+  width: 100%;
+  height: 45px;
+  margin-top: 0;
+  border: 0;
+  border-radius: 10px;
+  background: #207561;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  box-shadow: 0 5px 10px rgba(32, 117, 97, 0.16);
+}
+
+.ai-login-submit:hover {
+  background: #195f4f;
+}
+
+.ai-login-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.ai-login-error {
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border: 1px solid #f2caca;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #b42318;
+  font-size: 12px;
+}
+
+.ai-login-back {
+  display: block;
+  margin-top: 25px;
+  color: #718096;
+  text-align: center;
+  text-decoration: none;
+  font-size: 12px;
+}
+
+.ai-login-back:hover {
+  color: #207561;
+}
+
+@media (max-width: 480px) {
+  .ai-login-card {
+    padding: 25px 22px;
+    border-radius: 18px;
+  }
+}

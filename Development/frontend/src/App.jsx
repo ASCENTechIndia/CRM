@@ -63,6 +63,8 @@ import FrmDashCompAgingDetails from './Pages/CRM/Report/RptCompAgingReportNew/Fr
 import SilentLogin from './Pages/SilentLogin/SilentLogin.jsx';
 // import RequireAuth from './RequireAuth.jsx';
 import  FrmAIComplaintEntry from './Pages/CRM/Master/FromComplaintEntryAI/FrmAIComplaintEntry.jsx'
+import AICitizenLogin from './HOC/AICitizenLogin/AICitizenLogin.jsx';
+import AIProtectedRoute from './HOC/AIProtectedRoute.jsx';
 
 function App() {
    const hostname = window.location.hostname;
@@ -130,6 +132,7 @@ const ulbId = Number(localStorage.getItem("ulbId"));
       <BrowserRouter>
         <Routes>
         <Route path="/" element={<Login />} />
+
         <Route path="/*" element={<ProtectedRoute>
             <Routes>
       {/* <Route path="/FrmSearchComplaintDetails" element={<FrmSearchComplaintDetails />} /> */}
@@ -194,13 +197,21 @@ const ulbId = Number(localStorage.getItem("ulbId"));
           <Route path="/HomePage/frmDashCompAgingdetails" element={<FrmDashCompAgingDetails />} />
            </Routes>
         </ProtectedRoute>
-           }
-           />
-              <Route path='/FrmComplaintEntry' element={<FrmComplaintEntry />} />
-              <Route path='/FrmComplaintEntry-AI' element={<FrmAIComplaintEntry />} />
+           }/>
+
+          <Route path='/FrmComplaintEntry' element={<FrmComplaintEntry />} />
          <Route path='/FrmSearchComplaintStatus' element={<FrmSearchComplaintStatus />} />
           <Route path='/FrmSearchComplaintDetails' element={<FrmSearchComplaintDetails />} />
           <Route path='/silent-login' element={<SilentLogin />} />
+
+
+          <Route path="/citizen/login" element={<AICitizenLogin />} />
+
+          <Route element={<AIProtectedRoute />}>
+          <Route path="/citizen/FrmComplaintEntry-AI" element={<FrmAIComplaintEntry />} />
+
+          </Route>
+
           </Routes>
         </BrowserRouter> 
         
