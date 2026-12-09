@@ -1,0 +1,208 @@
+/* Change this one color to match your project's theme (used for completed steps) */
+.form-container {
+  --cs-accent: #333;
+  --cs-border: #e3e3e3;
+  --cs-muted: #6b6b6b;
+}
+
+.cs-card {
+  background: #fff;
+  border: 1px solid var(--cs-border);
+  border-radius: 6px;
+  padding: 16px 20px;
+}
+
+/* Title row */
+.cs-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.cs-back-btn {
+  background: none;
+  border: none;
+  padding: 4px;
+  cursor: pointer;
+  color: var(--cs-muted);
+  display: flex;
+  align-items: center;
+}
+.cs-title {
+  margin: 0;
+  font-weight: 700;
+}
+.cs-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--cs-muted);
+}
+
+/* Stepper */
+.cs-stepper {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 24px 12px 16px;
+}
+.cs-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+}
+.cs-step-track {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.cs-line {
+  flex: 1;
+  height: 3px;
+  background: #e6e6e6;
+}
+.cs-line-done {
+  background: var(--cs-accent);
+}
+.cs-line-first,
+.cs-line-last {
+  flex: 0 0 18%;
+}
+.cs-line-first {
+  margin-left: auto;
+}
+.cs-line-last {
+  margin-right: auto;
+}
+.cs-circle {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 2px solid #e6e6e6;
+  color: #999;
+  font-size: 13px;
+  font-weight: 700;
+}
+.cs-circle-done {
+  background: var(--cs-accent);
+  border-color: var(--cs-accent);
+  color: #fff;
+}
+.cs-circle-current {
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.12);
+}
+.cs-step-label {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #999;
+  text-align: center;
+}
+.cs-step-label-done {
+  color: #222;
+}
+
+/* Sections */
+.cs-section {
+  margin-bottom: 16px;
+}
+.cs-section-title {
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.cs-desc-box {
+  background: #f8f8f8;
+  border: 1px solid #eee;
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+.cs-sub-heading {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+  margin: 14px 0 8px;
+}
+
+/* Photos */
+.cs-photo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cs-photo {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--cs-border);
+}
+
+/* Audio */
+.cs-audio-card {
+  border: 1px solid var(--cs-border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.cs-audio-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--cs-muted);
+  margin-bottom: 6px;
+}
+.cs-link {
+  color: #333;
+  text-decoration: none;
+}
+.cs-link:hover {
+  text-decoration: underline;
+}
+.cs-audio {
+  width: 100%;
+}
+
+/* Complaint details */
+.cs-detail-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.cs-detail-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.cs-detail-icon {
+  color: var(--cs-muted);
+  display: flex;
+  padding-top: 2px;
+}
+.cs-detail-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--cs-muted);
+}
+.cs-detail-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #222;
+}
+
+@media (max-width: 576px) {
+  .cs-step-label {
+    font-size: 11px;
+  }
+  .cs-circle {
+    width: 28px;
+    height: 28px;
+  }
+}
