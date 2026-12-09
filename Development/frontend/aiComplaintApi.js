@@ -1,4 +1,3 @@
-
 import axios from "axios";
 
 const aiComplaintApi = axios.create({
@@ -10,10 +9,10 @@ const aiComplaintApi = axios.create({
 
 // Read the latest token and municipality for every request.
 aiComplaintApi.interceptors.request.use((config) => {
-  const token = localStorage.getItem("aiToken");
+  // const token = localStorage.getItem("aiToken");
+  const token = import.meta.env.VITE_OFFICERTOKEN;
 
-  let municipality =
-    import.meta.env.VITE_AI_CLIENT_SLUG || "ahilyanagar";
+  let municipality = import.meta.env.VITE_AI_CLIENT_SLUG || "ahilyanagar";
 
   try {
     const citizen = JSON.parse(
@@ -108,34 +107,44 @@ export const uploadComplaintAttachment = (complaintId, file) => {
 
   return aiComplaintApi.post(
     `/complaints/${encodeURIComponent(complaintId)}/attachments`,
-    formData
+    formData,
   );
 };
 
 // Get Complaint Status
 export const getAIComplaintStatus = (complaintId) =>
-  aiComplaintApi.get(
-    `/complaints/${encodeURIComponent(complaintId)}/status`
-  );
+  aiComplaintApi.get(`/complaints/${encodeURIComponent(complaintId)}/status`);
 
-  export const getCitizenComplaintAiData = () =>
+export const getCitizenComplaintAiData = () =>
   aiComplaintApi.get("/citizen/dashboard");
 
-  // Get citizen complaint status
+// Get citizen complaint status
 export const getCitizenAIComplaintStatus = (complaintId) =>
   aiComplaintApi.get(
-    `/citizen/complaints/${encodeURIComponent(complaintId)}/status`
+    `/citizen/complaints/${encodeURIComponent(complaintId)}/status`,
   );
 
 export const getComplaintStatusAi = (complaintId) =>
-  aiComplaintApi.get(
-    `/complaints/${encodeURIComponent(complaintId)}/status`
-  );
+  aiComplaintApi.get(`/complaints/${encodeURIComponent(complaintId)}/status`);
 
 // Get citizen complaint attachments
 export const getCitizenAIComplaintAttachments = (complaintId) =>
   aiComplaintApi.get(
-    `/citizen/complaints/${encodeURIComponent(complaintId)}/attachments`
+    `/citizen/complaints/${encodeURIComponent(complaintId)}/attachments`,
   );
+
+export const getComplaintsFilters = () =>
+  aiComplaintApi.get(`/complaints/filters`);
+
+export const getComplaintsQueueList = (filters = {}) => {
+  const params = { limit: 20, offset: 0 };
+
+  if (filters.ward) params.ward = filters.ward;
+  if (filters.department) params.department = filters.department;
+  if (filters.priority) params.priority = filters.priority;
+  if (filters.status) params.status = filters.status;
+
+  return aiComplaintApi.get("/complaints", { params });
+};
 
 export default aiComplaintApi;
