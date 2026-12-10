@@ -244,7 +244,7 @@ const FrmCorporatorOverviewAi = () => {
   };
 
   const handleViewAll = () => {
-    // TODO: navigate to the full follow-up list when it is ready
+    navigate("/corporator/complaint");
   };
 
   const openFollowUp = (item) => {

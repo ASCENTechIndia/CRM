@@ -77,6 +77,7 @@ import FrmCorporatorOverviewAi from './Pages/CRM/Master/FrmCorporatorOverviewAi/
 
 import AICorporatorLogin from './HOC/AICitizenLogin/AICorporatorLogin.jsx';
 import FrmCorporatorInsightAi from './Pages/CRM/Master/FrmCorporatorInsightAi/FrmCorporatorInsightAi.jsx';
+import FrmCorporatorComplaintAi from './Pages/CRM/Master/FrmCorporatorComplaintAi/FrmCorporatorComplaintAi.jsx';
 function App() {
    const hostname = window.location.hostname;
 const module = hostname.split('.')[0]; 
@@ -232,6 +233,7 @@ const ulbId = Number(localStorage.getItem("ulbId"));
           <Route path="/officer/overview-dashboard" element={<OfficerOverviewDashboardAi />} />
           <Route path="/corporator/overview" element={<FrmCorporatorOverviewAi />} />
           <Route path="/corporator/insight" element={<FrmCorporatorInsightAi />} />
+          <Route path="/corporator/complaint" element={<FrmCorporatorComplaintAi />} />
 
 
           </Route>
