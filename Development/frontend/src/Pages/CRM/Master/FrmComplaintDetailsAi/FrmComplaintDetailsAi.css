@@ -288,3 +288,136 @@
   font-size: 14px;
   color: #333;
 }
+
+
+
+/* Linked Duplicates */
+
+.cdt-linked-duplicates {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid #e1e5eb;
+}
+
+.cdt-linked-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.cdt-linked-icon {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #fff3cd;
+  color: #d18b00;
+  font-size: 17px;
+}
+
+.cdt-linked-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #172b4d;
+}
+
+.cdt-linked-subtitle {
+  margin: 3px 0 0;
+  color: #718096;
+  font-size: 12px;
+}
+
+.cdt-linked-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cdt-linked-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid #dce4ef;
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.cdt-linked-content {
+  min-width: 0;
+}
+
+.cdt-linked-id {
+  color: #123b87;
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.cdt-linked-description {
+  color: #42516b;
+  font-size: 13px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+
+.cdt-linked-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cdt-linked-status,
+.cdt-linked-date {
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #e9eef5;
+  color: #53657d;
+  font-size: 10px;
+}
+
+.cdt-linked-score {
+  min-width: 75px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.cdt-linked-score-label {
+  color: #8794a8;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.cdt-linked-score-value {
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: #fff7df;
+  color: #e99a00;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.cdt-empty-duplicates {
+  color: #718096;
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+
+@media (max-width: 576px) {
+  .cdt-linked-item {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .cdt-linked-score {
+    min-width: 65px;
+  }
+}

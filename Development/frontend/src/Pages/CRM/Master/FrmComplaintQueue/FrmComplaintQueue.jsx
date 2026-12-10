@@ -101,6 +101,10 @@ const FrmComplaintQueue = () => {
   const [submitted, setSubmitted] = useState(false);
   const requestRef = useRef(0);
 
+  const LIMIT = 20;
+
+const [currentPage, setCurrentPage] = useState(1);
+
   // Load the filter dropdown values once on page load
   useEffect(() => {
     const loadFilters = async () => {
@@ -128,52 +132,88 @@ const FrmComplaintQueue = () => {
   };
 
   // Load the list on page load and whenever a filter changes
-  const fetchComplaints = async () => {
-    const requestId = ++requestRef.current;
+ 
+const fetchComplaints = async () => {
+  const requestId = ++requestRef.current;
 
-    try {
-      setLoading(true);
-      setError("");
+  const offset = (currentPage - 1) * LIMIT;
 
-      const response = await getComplaintsQueueList(filters);
-      const data = getResponseData(response);
+  try {
+    setLoading(true);
+    setError("");
 
-      // Ignore an older response if the filters changed again
-      if (requestId !== requestRef.current) return;
+    const response = await getComplaintsQueueList({
+      ...filters,
+      limit: LIMIT,
+      offset,
+    });
 
-      setComplaints(Array.isArray(data.items) ? data.items : []);
-      setTotal(data.total ?? 0);
-    } catch (err) {
-      if (requestId !== requestRef.current) return;
+    const data = getResponseData(response);
 
-      console.error("Failed to load complaints:", err);
-      setComplaints([]);
-      setTotal(0);
-      setError(
-        err?.response?.data?.message ||
-          "Unable to load complaints. Please try again.",
-      );
-    } finally {
-      if (requestId === requestRef.current) {
-        setLoading(false);
-        setSubmitted(true);
-      }
+    // Ignore older API responses
+    if (requestId !== requestRef.current) return;
+
+    setComplaints(Array.isArray(data.items) ? data.items : []);
+    setTotal(Number(data.total) || 0);
+
+  } catch (err) {
+    if (requestId !== requestRef.current) return;
+
+    console.error("Failed to load complaints:", err);
+
+    setComplaints([]);
+    setTotal(0);
+
+    setError(
+      err?.response?.data?.message ||
+      "Unable to load complaints. Please try again."
+    );
+
+  } finally {
+    if (requestId === requestRef.current) {
+      setLoading(false);
+      setSubmitted(true);
     }
-  };
+  }
+};
 
-  useEffect(() => {
-    fetchComplaints();
-  }, [filters]);
 
-  const handleFilterChange = (key) => (e) => {
-    setFilters((prev) => ({ ...prev, [key]: e.target.value }));
-  };
+useEffect(() => {
+  fetchComplaints();
+}, [filters, currentPage]);
 
-  const removeFilter = (key) => {
-    setFilters((prev) => ({ ...prev, [key]: "" }));
-  };
+const totalPages = Math.ceil(total / LIMIT);
 
-  const clearAllFilters = () => setFilters(EMPTY_FILTERS);
+const handlePrevious = () => {
+  setCurrentPage((prev) => Math.max(1, prev - 1));
+};
+
+const handleNext = () => {
+  setCurrentPage((prev) => Math.min(totalPages, prev + 1));
+};
+
+const handleFilterChange = (key) => (e) => {
+  setCurrentPage(1);
+
+  setFilters((prev) => ({
+    ...prev,
+    [key]: e.target.value,
+  }));
+};
+
+const removeFilter = (key) => {
+  setCurrentPage(1);
+
+  setFilters((prev) => ({
+    ...prev,
+    [key]: "",
+  }));
+};
+
+const clearAllFilters = () => {
+  setCurrentPage(1);
+  setFilters(EMPTY_FILTERS);
+};
 
   // Dropdown definitions (label, key, options, "all" text)
   const filterFields = [
@@ -448,23 +488,37 @@ const FrmComplaintQueue = () => {
         ) : null}
 
         {/* ---------- Pagination (UI only for now) ---------- */}
-        <div className="cq-pagination">
-          <SaveButton
-            type="button"
-            text={translate("Previous")}
-            style={{ width: "110px" }}
-            disabled
-          />
-          <span className="cq-page-info">
-            {translate("Page")} 1 · {total} {translate("total")}
-          </span>
-          <SaveButton
-            type="button"
-            text={translate("Next")}
-            style={{ width: "110px" }}
-            disabled
-          />
-        </div>
+        
+{/* ---------- Pagination ---------- */}
+<div className="cq-pagination">
+
+  <SaveButton
+    type="button"
+    text={translate("Previous")}
+    style={{ width: "110px" }}
+    onClick={handlePrevious}
+    disabled={currentPage === 1}
+  />
+
+  <span className="cq-page-info">
+    {translate("Page")} {currentPage} / {totalPages || 1}
+    {" · "}
+    {total} {translate("total")}
+  </span>
+
+  <SaveButton
+    type="button"
+    text={translate("Next")}
+    style={{ width: "110px" }}
+    onClick={handleNext}
+    disabled={
+      currentPage >= totalPages ||
+      complaints.length === 0
+    }
+  />
+
+</div>
+
       </div>
     </div>
   );
