@@ -15,13 +15,47 @@
   gap: 12px;
   margin-bottom: 16px;
 }
+
 .cd-greeting-title {
   margin: 0;
   font-weight: 600;
 }
+
 .cd-greeting-sub {
   margin: 2px 0 0;
   color: #555;
+}
+
+.cd-greeting-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cd-view-complaint-btn {
+  height: 38px;
+  padding: 0 16px;
+  border: 1px solid #0d6efd;
+  border-radius: 6px;
+  background: #fff;
+  color: #0d6efd;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cd-view-complaint-btn:hover {
+  background: #0d6efd;
+  color: #fff;
+}
+
+@media (max-width: 576px) {
+  .cd-greeting-actions {
+    width: 100%;
+  }
 }
 
 /* Stats */

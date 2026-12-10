@@ -232,6 +232,8 @@ const ulbId = Number(localStorage.getItem("ulbId"));
           <Route path="/officer/complaint-queue" element={<FrmComplaintQueue />} />
           <Route path="/officer/complaint-details" element={<FrmComplaintDetailsAi />} />
           <Route path="/officer/overview-dashboard" element={<OfficerOverviewDashboardAi />} />
+
+          
           <Route path="/corporator/overview" element={<FrmCorporatorOverviewAi />} />
           <Route path="/corporator/insight" element={<FrmCorporatorInsightAi />} />
           <Route path="/corporator/complaint" element={<FrmCorporatorComplaintAi />} />

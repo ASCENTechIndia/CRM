@@ -135,14 +135,27 @@ const FrmMyComplaintAi = () => {
       <div className="form-container">
         {/* ---------- Title + New Complaint ---------- */}
         <div className="mc-head">
-          <h3 className="mc-title">{translate("My Complaints")}</h3>
-          <SaveButton
-            type="button"
-            text={translate("New Complaint")}
-            style={{ width: "160px" }}
-            onClick={() => navigate(ROUTES.newComplaint)}
-          />
-        </div>
+  <h3 className="mc-title">{translate("My Complaints")}</h3>
+
+  <div className="mc-head-actions">
+    <SaveButton
+      type="button"
+      text={translate("Dashboard")}
+      style={{ width: "160px" }}
+      onClick={() => navigate("/citizen/dashboard-ai")}
+    >
+      <i className="bi bi-speedometer2 me-2"></i>
+      {translate("Dashboard")}
+    </SaveButton>
+
+    <SaveButton
+      type="button"
+      text={translate("New Complaint")}
+      style={{ width: "160px" }}
+      onClick={() => navigate(ROUTES.newComplaint)}
+    />
+  </div>
+</div>
 
         {/* ---------- Search + Filter ---------- */}
         <div className="mc-card mc-toolbar">

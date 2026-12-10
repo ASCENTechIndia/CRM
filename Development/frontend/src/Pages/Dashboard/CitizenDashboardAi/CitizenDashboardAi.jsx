@@ -164,23 +164,34 @@ const CitizenDashboardAi = () => {
 
         {/* Greeting + Register Button */}
         <div className="cd-card cd-greeting">
-          <div>
-            <h4 className="cd-greeting-title">
-              {translate("Good Morning")}
-            </h4>
+  <div>
+    <h4 className="cd-greeting-title">
+      {translate("Good Morning")}
+    </h4>
 
-            <p className="cd-greeting-sub">
-              {translate("Welcome")}, {userName}
-            </p>
-          </div>
+    <p className="cd-greeting-sub">
+      {translate("Welcome")}, {userName}
+    </p>
+  </div>
 
-          <SaveButton
-            type="button"
-            text={translate("Register Complaint")}
-            style={{ width: "180px" }}
-            onClick={handleRegisterComplaint}
-          />
-        </div>
+  <div className="cd-greeting-actions">
+    <SaveButton
+      type="button"
+      text={translate("Register Complaint")}
+      style={{ width: "180px" }}
+      onClick={handleRegisterComplaint}
+    />
+
+    <button
+      type="button"
+      className="cd-view-complaint-btn"
+      onClick={() => navigate("/citizen/my-complaint")}
+    >
+      <i className="bi bi-eye me-2"></i>
+      {translate("View Complaints")}
+    </button>
+  </div>
+</div>
 
         {/* Error Message */}
         {errorMessage && (

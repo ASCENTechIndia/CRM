@@ -6,6 +6,19 @@
   gap: 12px;
   margin-bottom: 16px;
 }
+
+.mc-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 576px) {
+  .mc-head-actions {
+    width: 100%;
+  }
+}
 .mc-title {
   margin: 0;
   font-weight: 700;

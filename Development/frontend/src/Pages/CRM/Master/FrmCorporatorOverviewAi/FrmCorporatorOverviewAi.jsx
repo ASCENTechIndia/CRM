@@ -269,15 +269,28 @@ const FrmCorporatorOverviewAi = () => {
       <div className="form-container">
         {/* ---------- Title ---------- */}
         <div className="co-head">
-          <h3 className="co-title">
-            {data?.ward_name || translate("Ward")} {translate("Overview")}
-          </h3>
-          <p className="co-subtitle">
-            {translate(
-              "Current status of complaints in your ward, including overdue matters that require follow-up.",
-            )}
-          </p>
-        </div>
+  <div className="co-head-row">
+    <div>
+      <h3 className="co-title">
+        {data?.ward_name || translate("Ward")} {translate("Overview")}
+      </h3>
+      <p className="co-subtitle">
+        {translate(
+          "Current status of complaints in your ward, including overdue matters that require follow-up."
+        )}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      className="co-view-complaints-btn"
+      onClick={() => navigate("/corporator/complaint")}
+    >
+      <i className="bi bi-eye me-2"></i>
+      {translate("View Complaints")}
+    </button>
+  </div>
+</div>
 
         {error && <div className="co-alert-error">{error}</div>}
 

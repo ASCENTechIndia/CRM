@@ -493,3 +493,9 @@
 .cc-confirm-clear:hover {
   background: #e7eaed;
 }
+
+.cc-view-complaints-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}

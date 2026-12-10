@@ -22,7 +22,7 @@ const EMPTY_FILTERS = { ward: "", department: "", status: "", priority: "" };
 // Statuses where the SLA timer no longer applies
 const CLOSED_STATUSES = ["Resolved", "Closed", "Rejected"];
 
-const LIMIT = 20; // rows per page in the main list
+const LIMIT = 10; // rows per page in the main list
 const SEARCH_PAGE_SIZE = 10; // results per page in the search results
 const DETAILS_ROUTE = "/officer/complaint-details";
 

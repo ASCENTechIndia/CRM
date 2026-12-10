@@ -28,8 +28,8 @@ import "./OfficerOverviewDashboardAi.css";
 
 // Change these to your real route paths
 const ROUTES = {
-  queue: "/Transactions/FrmComplaintQueue",
-  details: "/Transactions/FrmComplaintDetailsAi",
+  queue: "/officer/complaint-queue",
+  details: "/officer/complaint-details",
 };
 
 // Period buttons: days = 0 means "All time"

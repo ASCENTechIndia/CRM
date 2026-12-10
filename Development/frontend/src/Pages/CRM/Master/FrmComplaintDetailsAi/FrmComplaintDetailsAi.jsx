@@ -20,6 +20,7 @@ import {
   getComplaintsFilters,
   
 } from "../../../../../aiComplaintApi";
+import { useAIAuth } from "../../../../Context/AIAuthContext";
 
 
 // Small inline icons (UI only)
@@ -97,8 +98,8 @@ const showActionMessage = (type, text) => {
   }, 3000);
 };
 
-
-const ADMIN_NAME = "Ahilyanagar Admin";
+const {officer} = useAIAuth();  
+const ADMIN_NAME = officer?.officer_name;
 
 const [actionLoading, setActionLoading] = useState({
   assign: false,
@@ -900,7 +901,7 @@ showActionMessage(
             {departmentOptions.map((department) => (
               <option
                 key={department.value}
-                value={department.value}
+                value={department.code}
               >
                 {department.label}
               </option>

@@ -89,7 +89,7 @@ const FrmCorporatorComplaintAi = () => {
         setTotal(0);
         setError(
           err?.response?.data?.message ||
-            "Unable to load complaints. Please try again.",
+          "Unable to load complaints. Please try again.",
         );
       } finally {
         if (requestId === requestRef.current) {
@@ -117,12 +117,25 @@ const FrmCorporatorComplaintAi = () => {
       <div className="form-container">
         {/* ---------- Title ---------- */}
         <div className="cw-head">
-          <h3 className="cw-title">{translate("Ward Complaints")}</h3>
-          <p className="cw-subtitle">
-            {translate(
-              "Search by complaint ID, the citizen's registered 10-digit mobile number, or a locality name.",
-            )}
-          </p>
+          <div className="cw-head-row">
+            <div>
+              <h3 className="cw-title">{translate("Ward Complaints")}</h3>
+              <p className="cw-subtitle">
+                {translate(
+                  "Search by complaint ID, the citizen's registered 10-digit mobile number, or a locality name."
+                )}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="cw-dashboard-btn"
+              onClick={() => navigate("/corporator/overview")}
+            >
+              <i className="bi bi-speedometer2 me-2"></i>
+              {translate("Dashboard")}
+            </button>
+          </div>
         </div>
 
         {/* ---------- Search ---------- */}
@@ -161,9 +174,8 @@ const FrmCorporatorComplaintAi = () => {
               <button
                 type="button"
                 key={filter}
-                className={`cw-chip ${
-                  statusFilter === filter ? "cw-chip-active" : ""
-                }`}
+                className={`cw-chip ${statusFilter === filter ? "cw-chip-active" : ""
+                  }`}
                 onClick={() => setStatusFilter(filter)}
               >
                 {translate(filter)}

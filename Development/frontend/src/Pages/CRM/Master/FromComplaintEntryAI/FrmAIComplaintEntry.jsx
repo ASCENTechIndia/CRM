@@ -5,7 +5,7 @@ import Header from "../../../../HOC/Header/Header";
 import Label from "../../../../Components/Label/Label";
 import SaveButton from "../../../../Components/Buttons_save/Savebutton";
 import { useLanguage } from "../../../../Context/LanguageProvider";
-
+import {  useNavigate } from "react-router-dom"
 import {
   previewComplaintLocation,
   createAIComplaint,
@@ -167,6 +167,8 @@ const FrmAIComplaintEntry = () => {
   const mediaRecorderRef = useRef(null);
   const audioChunksRef = useRef([]);
   const previewRequestRef = useRef(0);
+
+  const navigate = useNavigate();
 
   // Keep citizen details synchronized with login details.
   useEffect(() => {
@@ -505,35 +507,45 @@ const FrmAIComplaintEntry = () => {
     ];
 
     return (
-      <div className="cc-status-details">
-        <h5 className="cc-section-title">
-          {translate("Complaint Status Details")}
-        </h5>
-        <div className="row g-3">
-          {rows.map((row) => (
-            <div className="col-12 col-md-6" key={row.label}>
-              <div className="cc-detail-label">{translate(row.label)}</div>
-              <div className="cc-detail-value">{row.value}</div>
-            </div>
-          ))}
+    <div className="cc-status-details">
+  <h5 className="cc-section-title">
+    {translate("Complaint Status Details")}
+  </h5>
 
-          <div className="col-12">
-            <div className="cc-detail-label">
-              {translate("Complaint Description")}
-            </div>
-            <div className="cc-desc-box">{status.description || "-"}</div>
-          </div>
-
-          {status.rejection_reason && (
-            <div className="col-12">
-              <div className="cc-detail-label">
-                {translate("Rejection Reason")}
-              </div>
-              <div className="cc-error-text">{status.rejection_reason}</div>
-            </div>
-          )}
-        </div>
+  <div className="row g-3">
+    {rows.map((row) => (
+      <div className="col-12 col-md-6" key={row.label}>
+        <div className="cc-detail-label">{translate(row.label)}</div>
+        <div className="cc-detail-value">{row.value}</div>
       </div>
+    ))}
+
+    <div className="col-12">
+      <div className="cc-detail-label">
+        {translate("Complaint Description")}
+      </div>
+      <div className="cc-desc-box">{status.description || "-"}</div>
+    </div>
+
+    {status.rejection_reason && (
+      <div className="col-12">
+        <div className="cc-detail-label">
+          {translate("Rejection Reason")}
+        </div>
+        <div className="cc-error-text">{status.rejection_reason}</div>
+      </div>
+    )}
+  </div>
+
+ <div className="cc-view-complaints-wrapper">
+  <SaveButton
+    type="button"
+    text={translate("View Complaints")}
+    style={{ width: "180px" }}
+    onClick={() => navigate("/citizen/my-complaint")}
+  />
+</div>
+</div>
     );
   };
 
