@@ -14,18 +14,12 @@ aiComplaintApi.interceptors.request.use((config) => {
   let municipality = import.meta.env.VITE_AI_CLIENT_SLUG || "ahilyanagar";
 
   try {
-    const citizen = JSON.parse(
-  localStorage.getItem("aiCitizen") || "null"
-);
+    const citizen = JSON.parse(localStorage.getItem("aiCitizen") || "null");
 
-const officer = JSON.parse(
-  localStorage.getItem("aiOfficer") || "null"
-);
+    const officer = JSON.parse(localStorage.getItem("aiOfficer") || "null");
 
-municipality =
-  officer?.municipality ||
-  citizen?.municipality ||
-  municipality;
+    municipality =
+      officer?.municipality || citizen?.municipality || municipality;
 
     municipality = citizen?.municipality || municipality;
   } catch (error) {
@@ -65,7 +59,7 @@ export const citizenLogin = (payload) =>
     skipAIAuth: true,
   });
 
-  // Officer Login
+// Officer Login
 export const officerLogin = (payload) =>
   aiComplaintApi.post("/auth/login", payload, {
     skipAIAuth: true,
@@ -144,6 +138,13 @@ export const getComplaintsQueueList = (filters = {}) => {
   if (filters.status) params.status = filters.status;
 
   return aiComplaintApi.get("/complaints", { params });
+};
+
+export const getMyComplaintsList = (filters = {}, params = {}) => {
+  params.limit = 10;
+  if (filters.status) params.status = filters.status;
+
+  return aiComplaintApi.get("/citizen/complaints", { params });
 };
 
 export default aiComplaintApi;

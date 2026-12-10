@@ -71,6 +71,7 @@ import FrmComplaintStatusAi from './Pages/CRM/Master/FrmComplaintStatusAi/FrmCom
 import AIOfficerLogin from './HOC/AICitizenLogin/AIOfficerLogin.jsx';
 import FrmComplaintQueue from './Pages/CRM/Master/FrmComplaintQueue/FrmComplaintQueue.jsx';
 import FrmComplaintDetailsAi from './Pages/CRM/Master/FrmComplaintDetailsAi/FrmComplaintDetailsAi.jsx';
+import FrmMyComplaintAi from './Pages/CRM/Master/FrmMyComplaintAi/FrmMyComplaintAi.jsx';
 
 function App() {
    const hostname = window.location.hostname;
@@ -219,6 +220,7 @@ const ulbId = Number(localStorage.getItem("ulbId"));
         <Route path='/citizen/citizen-status-ai' element={<CitizenDashboardStatusAi/>}/>
           <Route path="/citizen/FrmComplaintEntry-ai" element={<FrmAIComplaintEntry />} />
           <Route path="/citizen/complaint-status-ai" element={<FrmComplaintStatusAi />} />
+          <Route path="/citizen/my-complaint" element={<FrmMyComplaintAi />} />
 
           <Route path="/officer/complaint-queue" element={<FrmComplaintQueue />} />
           <Route path="/officer/complaint-details" element={<FrmComplaintDetailsAi />} />
