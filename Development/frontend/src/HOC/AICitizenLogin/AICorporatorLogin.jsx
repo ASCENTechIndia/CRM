@@ -45,7 +45,7 @@ const AICorporatorLogin = () => {
 
       const destination =
         location.state?.from?.pathname ||
-        "/corporator/complaint-queue";
+        "/corporator/overview";
 
       navigate(destination, { replace: true });
     } catch (err) {

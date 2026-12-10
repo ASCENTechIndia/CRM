@@ -213,11 +213,7 @@ export const updateComplaintStatus = (complaintId, payload) =>
     payload,
   );
 
-export const getSemanticSearchData = () => {
-  const payload = {
-    query: "gas",
-    threshold: "0.4",
-  };
+export const getSemanticSearchData = (payload) => {
   return aiComplaintApi.post(`/search/stream`, payload);
 };
 
@@ -258,5 +254,8 @@ export const getCorporatorComplaintList = (filter = {}) => {
 
   return aiComplaintApi.get("/complaints", { params });
 };
+
+export const getVoiceSearchData = (formData) =>
+  aiComplaintApi.post("/search/voice", formData);
 
 export default aiComplaintApi;

@@ -10,6 +10,7 @@ import {
   getComplaintsFilters,
   getComplaintsQueueList,
   getSemanticSearchData,
+  getVoiceSearchData
 } from "../../../../../aiComplaintApi";
 import "./FrmComplaintQueue.css";
 
@@ -145,6 +146,12 @@ const FrmComplaintQueue = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const requestRef = useRef(0);
 
+  const [voiceRecording, setVoiceRecording] = useState(false);
+  const [voiceProcessing, setVoiceProcessing] = useState(false);
+
+  const mediaRecorderRef = useRef(null);
+  const audioChunksRef = useRef([]);
+
   // Load the filter dropdown values once on page load
   useEffect(() => {
     const loadFilters = async () => {
@@ -202,7 +209,7 @@ const FrmComplaintQueue = () => {
 
       setError(
         err?.response?.data?.message ||
-          "Unable to load complaints. Please try again.",
+        "Unable to load complaints. Please try again.",
       );
     } finally {
       if (requestId === requestRef.current) {
@@ -272,8 +279,8 @@ const FrmComplaintQueue = () => {
   const activeFilters = filterFields.filter((f) => filters[f.key]);
 
   // ---------- Semantic search ----------
-  const handleSemanticSearch = async () => {
-    const query = searchText.trim();
+  const handleSemanticSearch = async (searchQuery = searchText) => {
+    const query = searchQuery.trim();
 
     if (!query) {
       setSearchError("Please enter something to search.");
@@ -314,6 +321,185 @@ const FrmComplaintQueue = () => {
     }
   };
 
+  const convertToWav = async (audioBlob) => {
+    const audioContext = new AudioContext();
+
+    try {
+      const arrayBuffer = await audioBlob.arrayBuffer();
+      const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+
+      const numberOfChannels = audioBuffer.numberOfChannels;
+      const sampleRate = audioBuffer.sampleRate;
+      const bitsPerSample = 16;
+
+      const channelData = [];
+
+      for (let channel = 0; channel < numberOfChannels; channel++) {
+        channelData.push(audioBuffer.getChannelData(channel));
+      }
+
+      const interleaved = new Float32Array(
+        audioBuffer.length * numberOfChannels
+      );
+
+      for (let i = 0; i < audioBuffer.length; i++) {
+        for (let channel = 0; channel < numberOfChannels; channel++) {
+          interleaved[i * numberOfChannels + channel] =
+            channelData[channel][i];
+        }
+      }
+
+      const dataSize = interleaved.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeString = (offset, string) => {
+        for (let i = 0; i < string.length; i++) {
+          view.setUint8(offset + i, string.charCodeAt(i));
+        }
+      };
+
+      writeString(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, "WAVE");
+      writeString(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numberOfChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numberOfChannels * 2, true);
+      view.setUint16(32, numberOfChannels * 2, true);
+      view.setUint16(34, bitsPerSample, true);
+      writeString(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+
+      for (let i = 0; i < interleaved.length; i++) {
+        const sample = Math.max(-1, Math.min(1, interleaved[i]));
+
+        view.setInt16(
+          offset,
+          sample < 0 ? sample * 0x8000 : sample * 0x7fff,
+          true
+        );
+
+        offset += 2;
+      }
+
+      return new Blob([buffer], { type: "audio/wav" });
+    } finally {
+      await audioContext.close();
+    }
+  };
+  // Send recorded voice to API, then search using transcribed_text
+  const processVoiceSearch = async (audioBlob) => {
+    try {
+      setVoiceProcessing(true);
+      setSearchError("");
+
+      // Convert recorded audio into actual WAV
+      const wavBlob = await convertToWav(audioBlob);
+
+      const formData = new FormData();
+
+      formData.append("file", wavBlob, "search-voice.wav");
+
+      const response = await getVoiceSearchData(formData);
+      const data = getResponseData(response);
+
+      const transcribedText = data?.transcribed_text?.trim();
+
+      if (!transcribedText) {
+        throw new Error("Unable to understand your voice.");
+      }
+
+      setSearchText(transcribedText);
+
+      // Search using transcription
+      await handleSemanticSearch(transcribedText);
+    } catch (err) {
+      console.error("Voice search error:", err);
+
+      setSearchError(
+        err?.response?.data?.message ||
+        err?.message ||
+        "Voice search failed. Please try again."
+      );
+    } finally {
+      setVoiceProcessing(false);
+    }
+  };
+
+
+  // Start microphone recording
+  const startVoiceRecording = async () => {
+    try {
+      setSearchError("");
+
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+        throw new Error("Voice recording is not supported in this browser.");
+      }
+
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: true,
+      });
+
+      audioChunksRef.current = [];
+
+      const recorder = new MediaRecorder(stream);
+
+      mediaRecorderRef.current = recorder;
+
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          audioChunksRef.current.push(event.data);
+        }
+      };
+
+      recorder.onstop = async () => {
+        const audioBlob = new Blob(audioChunksRef.current, {
+          type: recorder.mimeType || "audio/webm",
+        });
+
+        // Release microphone
+        stream.getTracks().forEach((track) => track.stop());
+
+        if (audioBlob.size === 0) {
+          setSearchError("No voice recorded. Please try again.");
+          return;
+        }
+
+        await processVoiceSearch(audioBlob);
+      };
+
+      recorder.start();
+
+      setVoiceRecording(true);
+
+    } catch (err) {
+      console.error("Microphone error:", err);
+
+      setSearchError(
+        err?.message ||
+        "Unable to access microphone. Please allow microphone permission."
+      );
+
+      setVoiceRecording(false);
+    }
+  };
+
+
+  // Stop recording and automatically call voice API
+  const stopVoiceRecording = () => {
+    const recorder = mediaRecorderRef.current;
+
+    if (recorder && recorder.state === "recording") {
+      setVoiceRecording(false);
+      recorder.stop();
+    }
+  };
+
   const clearSearch = () => {
     setSearchText("");
     setSearchResults([]);
@@ -349,6 +535,15 @@ const FrmComplaintQueue = () => {
     searchStart + SEARCH_PAGE_SIZE,
   );
 
+  const handleClearSearch = () => {
+    setSearchText("");
+    setSearchResults([]);
+    setSearchError("");
+    setSearched(false);
+    setSearchPage(1);
+    setSimilarity(0.4);
+  };
+
   return (
     <div className="main">
       <Header />
@@ -371,12 +566,15 @@ const FrmComplaintQueue = () => {
         </div>
 
         {/* ---------- Semantic search ---------- */}
+
         <div className="cq-card">
           <Label
             className="label1"
             text={<span>{translate("Semantic Search")}</span>}
           />
+
           <div className="cq-search-row">
+            {/* SEARCH INPUT */}
             <input
               type="text"
               className="form-control"
@@ -389,42 +587,94 @@ const FrmComplaintQueue = () => {
                 }
               }}
               placeholder={translate(
-                "Search by meaning, area, or issue — e.g. water leakage near school",
+                "Search by meaning, area, or issue — e.g. water leakage near school"
               )}
             />
+
+            {/* MICROPHONE BUTTON */}
             <button
               type="button"
-              className="cq-icon-btn"
-              aria-label="Voice search"
-              onClick={() => {}}
+              className={`cq-icon-btn ${voiceRecording ? "cq-mic-recording" : ""
+                }`}
+              aria-label={
+                voiceRecording ? "Stop voice search" : "Start voice search"
+              }
+              title={voiceRecording ? "Stop recording" : "Start voice search"}
+              onClick={
+                voiceRecording ? stopVoiceRecording : startVoiceRecording
+              }
+              disabled={voiceProcessing || searchLoading}
             >
               <MicIcon />
             </button>
-            <SaveButton
-              type="button"
-              text={
-                searchLoading ? translate("Searching...") : translate("Search")
-              }
-              style={{ width: "110px" }}
-              onClick={handleSemanticSearch}
-              disabled={searchLoading}
-            />
+
+            {/* SEARCH AND CLEAR BUTTONS */}
+            <div className="cq-search-actions">
+              <SaveButton
+                type="button"
+                text={
+                  searchLoading
+                    ? translate("Searching...")
+                    : translate("Search")
+                }
+                style={{ width: "110px" }}
+                onClick={() => handleSemanticSearch()}
+                disabled={searchLoading || voiceProcessing}
+              />
+
+              <button
+                type="button"
+                className="cq-clear-btn"
+                onClick={handleClearSearch}
+                disabled={
+                  !searchText &&
+                  searchResults.length === 0 &&
+                  !searchError &&
+                  !searched
+                }
+              >
+                <i className="bi bi-x-circle me-1"></i>
+                {translate("Clear")}
+              </button>
+            </div>
           </div>
 
+          {/* VOICE RECORDING MESSAGE */}
+          {voiceRecording && (
+            <p className="cq-voice-message">
+              <span className="cq-recording-dot" />
+              Listening... Click the microphone to stop.
+            </p>
+          )}
+
+          {voiceProcessing && (
+            <p className="cq-voice-message">
+              Processing voice and searching complaints...
+            </p>
+          )}
+
+          {/* SEARCH ERROR */}
           {searchError && (
-            <div className="cq-alert-error cq-search-error">{searchError}</div>
+            <div className="cq-alert-error cq-search-error">
+              {searchError}
+            </div>
           )}
 
           <hr className="cq-divider" />
 
+          {/* SIMILARITY FILTER */}
           <div className="cq-similarity-row">
             <div className="cq-slider-box">
               <div className="cq-slider-head">
                 <span className="cq-slider-label">
                   {translate("Minimum Similarity (Dense)")}
                 </span>
-                <span className="cq-slider-value">{similarity.toFixed(2)}</span>
+
+                <span className="cq-slider-value">
+                  {similarity.toFixed(2)}
+                </span>
               </div>
+
               <input
                 type="range"
                 className="cq-slider"
@@ -432,7 +682,9 @@ const FrmComplaintQueue = () => {
                 max="1"
                 step="0.05"
                 value={similarity}
-                onChange={(e) => setSimilarity(Number(e.target.value))}
+                onChange={(e) =>
+                  setSimilarity(Number(e.target.value))
+                }
               />
             </div>
 
@@ -441,16 +693,80 @@ const FrmComplaintQueue = () => {
                 <i className="cq-dot cq-dot-green" />
                 {translate("0.8+ Highly similar")}
               </span>
+
               <span>
                 <i className="cq-dot cq-dot-yellow" />
                 {translate("0.6+ Related")}
               </span>
+
               <span>
                 <i className="cq-dot cq-dot-red" />
                 {translate("<0.6 Weak")}
               </span>
             </div>
           </div>
+        </div>
+
+
+
+
+        {/* ---------- Filters ---------- */}
+        <div className="cq-card">
+          <div className="cq-filters-head">
+            <div>
+              <h5 className="cq-filters-title">{translate("Filters")}</h5>
+              <p className="cq-filters-sub">
+                {total} {translate("complaints match the current view")}
+              </p>
+            </div>
+            <SaveButton
+              type="button"
+              text={translate("Clear all")}
+              style={{ width: "110px" }}
+              onClick={clearAllFilters}
+            />
+          </div>
+
+          <div className="row g-3">
+            {filterFields.map((field) => (
+              <div className="col-12 col-sm-6 col-lg-3" key={field.key}>
+                <Label
+                  className="label1"
+                  text={<span>{translate(field.label)}</span>}
+                />
+                <select
+                  className="cq-select"
+                  value={filters[field.key]}
+                  onChange={handleFilterChange(field.key)}
+                >
+                  <option value="">{translate(field.all)}</option>
+                  {field.options.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))}
+          </div>
+
+          {activeFilters.length > 0 && (
+            <div className="cq-chips">
+              {activeFilters.map((f) => (
+                <span className="cq-chip" key={f.key}>
+                  {translate(f.label)}: {filters[f.key]}
+                  <button
+                    type="button"
+                    className="cq-chip-x"
+                    aria-label={`Remove ${f.label} filter`}
+                    onClick={() => removeFilter(f.key)}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* ---------- Search results ---------- */}
@@ -491,9 +807,8 @@ const FrmComplaintQueue = () => {
                       <button
                         type="button"
                         key={n}
-                        className={`cq-pager-num ${
-                          n === searchPage ? "cq-pager-active" : ""
-                        }`}
+                        className={`cq-pager-num ${n === searchPage ? "cq-pager-active" : ""
+                          }`}
                         onClick={() => setSearchPage(n)}
                       >
                         {n}
@@ -561,65 +876,6 @@ const FrmComplaintQueue = () => {
           </div>
         )}
 
-        {/* ---------- Filters ---------- */}
-        <div className="cq-card">
-          <div className="cq-filters-head">
-            <div>
-              <h5 className="cq-filters-title">{translate("Filters")}</h5>
-              <p className="cq-filters-sub">
-                {total} {translate("complaints match the current view")}
-              </p>
-            </div>
-            <SaveButton
-              type="button"
-              text={translate("Clear all")}
-              style={{ width: "110px" }}
-              onClick={clearAllFilters}
-            />
-          </div>
-
-          <div className="row g-3">
-            {filterFields.map((field) => (
-              <div className="col-12 col-sm-6 col-lg-3" key={field.key}>
-                <Label
-                  className="label1"
-                  text={<span>{translate(field.label)}</span>}
-                />
-                <select
-                  className="cq-select"
-                  value={filters[field.key]}
-                  onChange={handleFilterChange(field.key)}
-                >
-                  <option value="">{translate(field.all)}</option>
-                  {field.options.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            ))}
-          </div>
-
-          {activeFilters.length > 0 && (
-            <div className="cq-chips">
-              {activeFilters.map((f) => (
-                <span className="cq-chip" key={f.key}>
-                  {translate(f.label)}: {filters[f.key]}
-                  <button
-                    type="button"
-                    className="cq-chip-x"
-                    aria-label={`Remove ${f.label} filter`}
-                    onClick={() => removeFilter(f.key)}
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-
         {/* ---------- List ---------- */}
         {error && <div className="cq-alert-error">{error}</div>}
 
@@ -672,9 +928,8 @@ const FrmComplaintQueue = () => {
                           <span className="cq-status">{item.status}</span>
                           {sla && (
                             <span
-                              className={`cq-sla ${
-                                sla.overdue ? "cq-sla-overdue" : ""
-                              }`}
+                              className={`cq-sla ${sla.overdue ? "cq-sla-overdue" : ""
+                                }`}
                             >
                               <ClockIcon /> {sla.text}
                             </span>

@@ -479,3 +479,79 @@
   background: #fdecea;
   color: #a12a1f;
 }
+
+
+.cq-mic-recording {
+  background: #fee2e2 !important;
+  color: #dc2626 !important;
+  border-color: #dc2626 !important;
+  animation: micPulse 1s infinite;
+}
+
+.cq-voice-message {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #2563eb;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cq-recording-dot {
+  width: 9px;
+  height: 9px;
+  background: #dc2626;
+  border-radius: 50%;
+  animation: micPulse 1s infinite;
+}
+
+@keyframes micPulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+
+.cq-search-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cq-clear-btn {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid #dc3545;
+  border-radius: 6px;
+  background: #fff;
+  color: #dc3545;
+  font-size: 14px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cq-clear-btn:hover:not(:disabled) {
+  background: #dc3545;
+  color: #fff;
+}
+
+.cq-clear-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 576px) {
+  .cq-search-row {
+    flex-wrap: wrap;
+  }
+
+  .cq-search-row > input {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+
+  .cq-search-actions {
+    flex: 1;
+  }
+}
