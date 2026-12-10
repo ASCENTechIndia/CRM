@@ -277,3 +277,55 @@
   border-color: #666;
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.08);
 }
+
+.cq-table-wrap {
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+.cq-table-wrap .cq-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: none;
+  font-size: 14px;
+}
+
+/* Only a bottom border on each row, no vertical column borders */
+.cq-table-wrap .cq-table th,
+.cq-table-wrap .cq-table td {
+  padding: 12px 14px;
+  border: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 1px solid #ececec;
+  background: #fff;
+}
+
+.cq-table-wrap .cq-table th {
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #fafafa;
+  border-bottom: 1px solid #e3e3e3;
+}
+
+.cq-table-wrap .cq-table td {
+  vertical-align: top;
+}
+
+.cq-table-wrap .cq-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Clickable row + light gray hover */
+.cq-table-wrap .cq-table tbody tr.cq-row {
+  cursor: pointer;
+}
+
+.cq-table-wrap .cq-table tbody tr.cq-row:hover td,
+.cq-table-wrap .cq-table tbody tr.cq-row:focus td {
+  background: #f3f4f6;
+  outline: none;
+}

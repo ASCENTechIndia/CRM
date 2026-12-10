@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import Navbar from "../../../../HOC/Navbar/Navbar";
 import Header from "../../../../HOC/Header/Header";
 import Label from "../../../../Components/Label/Label";
@@ -89,6 +89,9 @@ const WarnIcon = () => (
 const FrmComplaintDetailsAi = () => {
   const { translate } = useLanguage();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const complaintData = state?.complaint
+  console.log("complaint Data :", complaintData)
 
   // Form values (UI only for now)
   const [newStatus, setNewStatus] = useState("");

@@ -9,8 +9,7 @@ const aiComplaintApi = axios.create({
 
 // Read the latest token and municipality for every request.
 aiComplaintApi.interceptors.request.use((config) => {
-  // const token = localStorage.getItem("aiToken");
-  const token = import.meta.env.VITE_OFFICERTOKEN;
+  const token = localStorage.getItem("aiToken");
 
   let municipality = import.meta.env.VITE_AI_CLIENT_SLUG || "ahilyanagar";
 

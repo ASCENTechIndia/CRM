@@ -11,6 +11,7 @@ import {
   getComplaintsQueueList,
 } from "../../../../../aiComplaintApi";
 import "./FrmComplaintQueue.css";
+import { useNavigate } from "react-router-dom";
 
 const getResponseData = (response) =>
   response?.data?.data || response?.data || {};
@@ -78,6 +79,7 @@ const ClockIcon = () => (
 const FrmComplaintQueue = () => {
   const { translate } = useLanguage();
   const { setLoading } = useLoader();
+  const navigate = useNavigate();
 
   // Semantic search (UI only for now)
   const [searchText, setSearchText] = useState("");
@@ -119,6 +121,11 @@ const FrmComplaintQueue = () => {
 
     loadFilters();
   }, []);
+
+  const DETAILS_ROUTE = "/officer/complaint-details";
+  const openComplaint = (item) => {
+    navigate(DETAILS_ROUTE, { state: { complaint: item } });
+  };
 
   // Load the list on page load and whenever a filter changes
   const fetchComplaints = async () => {
@@ -206,8 +213,8 @@ const FrmComplaintQueue = () => {
     ).toLowerCase()}`;
 
     return {
-      ...item,  
-      
+      ...item,
+
       idCell: <span className="">{item.complaint_id}</span>,
       priorityCell: <span className={priorityClass}>{item.priority}</span>,
       statusCell: (
@@ -379,28 +386,64 @@ const FrmComplaintQueue = () => {
         {submitted && !error && complaints.length === 0 ? (
           <p className="cq-empty">{translate("No data Found.")}</p>
         ) : complaints.length > 0 ? (
-          <div className="container-fluid p-0">
-            <div className="w-200">
-              <Table
-                headers={[
-                  translate("ID"),
-                  translate("Citizen"),
-                  translate("Department"),
-                  translate("Ward"),
-                  translate("Priority"),
-                  translate("Status"),
-                ]}
-                data={tableData}
-                keyMapping={{
-                  ID: "idCell",
-                  Citizen: "citizen_name",
-                  Department: "department",
-                  Ward: "ward",
-                  Priority: "priorityCell",
-                  Status: "statusCell",
-                }}
-              />
-            </div>
+          <div className="cq-table-wrap">
+            <table className="cq-table">
+              <thead>
+                <tr>
+                  <th>{translate("ID")}</th>
+                  <th>{translate("Citizen")}</th>
+                  <th>{translate("Department")}</th>
+                  <th>{translate("Ward")}</th>
+                  <th>{translate("Priority")}</th>
+                  <th>{translate("Status")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {complaints.map((item) => {
+                  const sla = getSla(item);
+
+                  return (
+                    <tr
+                      key={item.id || item.complaint_id}
+                      className="cq-row"
+                      tabIndex={0}
+                      onClick={() => openComplaint(item)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") openComplaint(item);
+                      }}
+                    >
+                      <td>
+                        <span className="cq-id">{item.complaint_id}</span>
+                      </td>
+                      <td>{item.citizen_name}</td>
+                      <td>{item.department}</td>
+                      <td>{item.ward || "-"}</td>
+                      <td>
+                        <span
+                          className={`cq-priority cq-priority-${String(
+                            item.priority || "",
+                          ).toLowerCase()}`}
+                        >
+                          {item.priority}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="cq-status-cell">
+                          <span className="cq-status">{item.status}</span>
+                          {sla && (
+                            <span
+                              className={`cq-sla ${sla.overdue ? "cq-sla-overdue" : ""}`}
+                            >
+                              <ClockIcon /> {sla.text}
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         ) : null}
 
