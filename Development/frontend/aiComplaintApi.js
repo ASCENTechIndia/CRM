@@ -147,4 +147,11 @@ export const getMyComplaintsList = (filters = {}, params = {}) => {
   return aiComplaintApi.get("/citizen/complaints", { params });
 };
 
+export const getOverviewDashboardData = (filters = {}) => {
+  let params = {};
+  if (filters.days) params.days = filters.days;
+
+  return aiComplaintApi.get("/dashboard/stats", { params });
+};
+
 export default aiComplaintApi;

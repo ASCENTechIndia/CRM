@@ -5,10 +5,7 @@ import Header from "../../../../HOC/Header/Header";
 import SaveButton from "../../../../Components/Buttons_save/Savebutton";
 import { useLanguage } from "../../../../Context/LanguageProvider";
 import { useLoader } from "../../../../Context/LoaderContext";
-import {
-  getComplaintsFilters,
-  getMyComplaintsList,
-} from "../../../../../aiComplaintApi";
+import { getMyComplaintsList } from "../../../../../aiComplaintApi";
 import "./FrmMyComplaintAi.css";
 
 const PAGE_LIMIT = 10;

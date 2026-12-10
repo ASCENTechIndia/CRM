@@ -72,6 +72,7 @@ import AIOfficerLogin from './HOC/AICitizenLogin/AIOfficerLogin.jsx';
 import FrmComplaintQueue from './Pages/CRM/Master/FrmComplaintQueue/FrmComplaintQueue.jsx';
 import FrmComplaintDetailsAi from './Pages/CRM/Master/FrmComplaintDetailsAi/FrmComplaintDetailsAi.jsx';
 import FrmMyComplaintAi from './Pages/CRM/Master/FrmMyComplaintAi/FrmMyComplaintAi.jsx';
+import OfficerOverviewDashboardAi from './Pages/Dashboard/OfficerOverviewDashboardAi/OfficerOverviewDashboardAi.jsx';
 
 function App() {
    const hostname = window.location.hostname;
@@ -217,13 +218,15 @@ const ulbId = Number(localStorage.getItem("ulbId"));
 
           <Route element={<AIProtectedRoute />}>
           <Route path='/citizen/dashboard-ai' element={<CitizenDashboardAi/>}/>
-        <Route path='/citizen/citizen-status-ai' element={<CitizenDashboardStatusAi/>}/>
+          <Route path='/citizen/citizen-status-ai' element={<CitizenDashboardStatusAi/>}/>
           <Route path="/citizen/FrmComplaintEntry-ai" element={<FrmAIComplaintEntry />} />
           <Route path="/citizen/complaint-status-ai" element={<FrmComplaintStatusAi />} />
           <Route path="/citizen/my-complaint" element={<FrmMyComplaintAi />} />
 
           <Route path="/officer/complaint-queue" element={<FrmComplaintQueue />} />
           <Route path="/officer/complaint-details" element={<FrmComplaintDetailsAi />} />
+          <Route path="/officer/overview-dashboard" element={<OfficerOverviewDashboardAi />} />
+          
 
           </Route>
 
