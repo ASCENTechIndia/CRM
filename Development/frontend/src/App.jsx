@@ -75,6 +75,7 @@ import FrmMyComplaintAi from './Pages/CRM/Master/FrmMyComplaintAi/FrmMyComplaint
 import OfficerOverviewDashboardAi from './Pages/Dashboard/OfficerOverviewDashboardAi/OfficerOverviewDashboardAi.jsx';
 import FrmCorporatorOverviewAi from './Pages/CRM/Master/FrmCorporatorOverviewAi/FrmCorporatorOverviewAi.jsx';
 
+import AICorporatorLogin from './HOC/AICitizenLogin/AICorporatorLogin.jsx';
 function App() {
    const hostname = window.location.hostname;
 const module = hostname.split('.')[0]; 
@@ -216,6 +217,7 @@ const ulbId = Number(localStorage.getItem("ulbId"));
 
           <Route path="/citizen/login" element={<AICitizenLogin />} />
           <Route path="/officer/login" element={<AIOfficerLogin />} />
+          <Route path="/corporator/login" element={<AICorporatorLogin />}/>
 
           <Route element={<AIProtectedRoute />}>
           <Route path='/citizen/dashboard-ai' element={<CitizenDashboardAi/>}/>
@@ -227,7 +229,7 @@ const ulbId = Number(localStorage.getItem("ulbId"));
           <Route path="/officer/complaint-queue" element={<FrmComplaintQueue />} />
           <Route path="/officer/complaint-details" element={<FrmComplaintDetailsAi />} />
           <Route path="/officer/overview-dashboard" element={<OfficerOverviewDashboardAi />} />
-          <Route path="/corporator/corporator-overview" element={<FrmCorporatorOverviewAi />} />
+          <Route path="/corporator/overview" element={<FrmCorporatorOverviewAi />} />
 
 
           </Route>

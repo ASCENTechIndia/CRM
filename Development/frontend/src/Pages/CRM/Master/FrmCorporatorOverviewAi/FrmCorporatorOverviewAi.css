@@ -1,0 +1,263 @@
+.co-head {
+  margin-bottom: 16px;
+}
+.co-title {
+  margin: 0;
+  font-weight: 700;
+}
+.co-subtitle {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.co-card {
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+}
+.co-row {
+  margin-bottom: 16px;
+}
+.co-alert-error {
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: #fdecea;
+  border: 1px solid #f5c6cb;
+  border-radius: 6px;
+  color: #a12a1f;
+  font-size: 14px;
+}
+
+/* Stat cards */
+.co-stat {
+  padding: 16px 20px;
+  height: 100%;
+}
+.co-stat-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #555;
+}
+.co-stat-value {
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #222;
+}
+.co-stat-note {
+  font-size: 12px;
+  color: #666;
+}
+.co-tone-bad {
+  color: #c0392b;
+}
+.co-tone-good {
+  color: #2e7d32;
+}
+.co-tone-neutral {
+  color: #666;
+}
+
+/* Department attention card */
+.co-clickable {
+  cursor: pointer;
+}
+.co-clickable:hover {
+  background: #f9f9f9;
+}
+.co-attention-text {
+  margin: 10px 0 12px;
+  font-size: 14px;
+  color: #222;
+}
+.co-red {
+  color: #c0392b;
+}
+.co-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2e6b57;
+}
+.co-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2e6b57;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.co-link-btn:hover {
+  text-decoration: underline;
+}
+
+/* Sections */
+.co-section {
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.co-section-title {
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.co-section-sub {
+  font-size: 13px;
+  color: #6b6b6b;
+  margin-bottom: 14px;
+}
+.co-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.co-sub-title {
+  margin: 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+.co-muted {
+  font-size: 12px;
+  color: #888;
+}
+.co-muted-text {
+  color: #777;
+}
+.co-divider {
+  margin: 16px 0;
+}
+.co-empty {
+  text-align: center;
+  margin: 24px 0;
+  color: #000;
+}
+
+/* Map */
+.co-map {
+  width: 100%;
+  height: 360px;
+  border-radius: 8px;
+  border: 1px solid #e3e3e3;
+  background: #f1f3f5;
+}
+.co-map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: #555;
+}
+.co-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+
+/* Locality grid */
+.co-locality-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 32px;
+}
+.co-locality {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #ececec;
+}
+.co-locality-dot {
+  margin: 6px 0 0;
+  flex: 0 0 9px;
+}
+.co-locality-body {
+  flex: 1;
+  min-width: 0;
+}
+.co-locality-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.co-locality-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+.co-locality-meta {
+  font-size: 12px;
+  color: #777;
+}
+
+/* Follow-up list */
+.co-followup {
+  padding-bottom: 6px;
+}
+.co-followup-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 8px;
+  border-top: 1px solid #ececec;
+  cursor: pointer;
+}
+.co-followup-item:hover {
+  background: #f3f4f6;
+}
+.co-followup-title {
+  font-size: 14px;
+}
+.co-followup-meta {
+  margin-top: 2px;
+  font-size: 12px;
+  color: #777;
+}
+.co-mono {
+  font-family: monospace;
+}
+.co-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.co-reason {
+  padding: 2px 10px;
+  background: #fdecea;
+  border-radius: 12px;
+  font-size: 12px;
+  color: #a12a1f;
+}
+.co-days {
+  text-align: right;
+}
+.co-days-value {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.co-days-label {
+  font-size: 12px;
+  color: #888;
+}
+
+@media (max-width: 992px) {
+  .co-locality-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 576px) {
+  .co-locality-grid {
+    grid-template-columns: 1fr;
+  }
+}

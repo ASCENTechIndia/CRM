@@ -1,3 +1,4 @@
+
 import React, {
   createContext,
   useContext,
@@ -9,6 +10,7 @@ import React, {
 import {
   citizenLogin,
   officerLogin as officerLoginApi,
+  corporatorLogin as corporatorLoginApi,
 } from "../../aiComplaintApi";
 
 const AIAuthContext = createContext(null);
@@ -16,6 +18,7 @@ const AIAuthContext = createContext(null);
 const TOKEN_KEY = "aiToken";
 const CITIZEN_KEY = "aiCitizen";
 const OFFICER_KEY = "aiOfficer";
+const CORPORATOR_KEY = "aiCorporator";
 
 const readStoredData = (key) => {
   try {
@@ -38,7 +41,20 @@ export const AIAuthProvider = ({ children }) => {
     () => readStoredData(OFFICER_KEY)
   );
 
+  const [corporator, setCorporator] = useState(
+    () => readStoredData(CORPORATOR_KEY)
+  );
+
   const [loading, setLoading] = useState(false);
+
+  // Clear other user profiles after a successful login
+  const clearOtherProfiles = (keepKey) => {
+    [CITIZEN_KEY, OFFICER_KEY, CORPORATOR_KEY].forEach((key) => {
+      if (key !== keepKey) {
+        localStorage.removeItem(key);
+      }
+    });
+  };
 
   // Citizen Login
   const login = async ({ mobile_number, password }) => {
@@ -68,11 +84,12 @@ export const AIAuthProvider = ({ children }) => {
 
       localStorage.setItem(TOKEN_KEY, result.token);
       localStorage.setItem(CITIZEN_KEY, JSON.stringify(profile));
-      localStorage.removeItem(OFFICER_KEY);
+      clearOtherProfiles(CITIZEN_KEY);
 
       setToken(result.token);
       setCitizen(profile);
       setOfficer(null);
+      setCorporator(null);
 
       return profile;
     } finally {
@@ -111,11 +128,62 @@ export const AIAuthProvider = ({ children }) => {
 
       localStorage.setItem(TOKEN_KEY, result.token);
       localStorage.setItem(OFFICER_KEY, JSON.stringify(profile));
-      localStorage.removeItem(CITIZEN_KEY);
+      clearOtherProfiles(OFFICER_KEY);
 
       setToken(result.token);
       setOfficer(profile);
       setCitizen(null);
+      setCorporator(null);
+
+      return profile;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Corporator Login
+  const corporatorLogin = async ({ mobile_number, password }) => {
+    setLoading(true);
+
+    try {
+      const response = await corporatorLoginApi({
+        mobile_number,
+        password,
+      });
+
+      const result = response?.data?.data || response?.data || {};
+
+      if (!result.token) {
+        throw new Error(
+          result.message || "Login response did not contain an authentication token."
+        );
+      }
+
+      if (String(result.role || "").toLowerCase() !== "corporator") {
+        throw new Error(
+          "You are not authorized to access the corporator portal."
+        );
+      }
+
+      const profile = {
+        role: result.role,
+        officer_id: result.officer_id,
+        officer_name: result.officer_name,
+        municipality: result.municipality,
+        department: result.department,
+        department_name: result.department_name,
+        ward_id: result.ward_id,
+        ward_name: result.ward_name,
+      };
+
+      localStorage.setItem(TOKEN_KEY, result.token);
+      localStorage.setItem(CORPORATOR_KEY, JSON.stringify(profile));
+      clearOtherProfiles(CORPORATOR_KEY);
+
+      setToken(result.token);
+      setCorporator(profile);
+      setCitizen(null);
+      setOfficer(null);
 
       return profile;
     } finally {
@@ -128,10 +196,12 @@ export const AIAuthProvider = ({ children }) => {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(CITIZEN_KEY);
     localStorage.removeItem(OFFICER_KEY);
+    localStorage.removeItem(CORPORATOR_KEY);
 
     setToken(null);
     setCitizen(null);
     setOfficer(null);
+    setCorporator(null);
   };
 
   // Synchronize changes across browser tabs
@@ -140,11 +210,13 @@ export const AIAuthProvider = ({ children }) => {
       if (
         event.key === TOKEN_KEY ||
         event.key === CITIZEN_KEY ||
-        event.key === OFFICER_KEY
+        event.key === OFFICER_KEY ||
+        event.key === CORPORATOR_KEY
       ) {
         setToken(localStorage.getItem(TOKEN_KEY));
         setCitizen(readStoredData(CITIZEN_KEY));
         setOfficer(readStoredData(OFFICER_KEY));
+        setCorporator(readStoredData(CORPORATOR_KEY));
       }
     };
 
@@ -160,15 +232,18 @@ export const AIAuthProvider = ({ children }) => {
       token,
       citizen,
       officer,
+      corporator,
       isAuthenticated: Boolean(token),
       isOfficer: Boolean(officer),
       isCitizen: Boolean(citizen),
+      isCorporator: Boolean(corporator),
       loading,
       login,
       officerLogin,
+      corporatorLogin,
       logout,
     }),
-    [token, citizen, officer, loading]
+    [token, citizen, officer, corporator, loading]
   );
 
   return (
