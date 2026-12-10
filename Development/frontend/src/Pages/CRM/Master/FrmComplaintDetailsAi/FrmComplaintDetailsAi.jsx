@@ -17,10 +17,10 @@ import {
     assignComplaintOfficer,
   overrideComplaintAI,
   updateComplaintStatus,
+  getComplaintsFilters,
   
 } from "../../../../../aiComplaintApi";
 
-const statusOptions = ["Open", "In Progress", "Resolved", "Closed", "Rejected"];
 
 // Small inline icons (UI only)
 const WarnIcon = () => (
@@ -73,6 +73,29 @@ const FrmComplaintDetailsAi = () => {
   const [priorityOptions, setPriorityOptions] = useState([]);
 const [departmentOptions, setDepartmentOptions] = useState([]);
 const [linkedDuplicates, setLinkedDuplicates] = useState([]);
+const [statusOptions, setStatusOptions] = useState([]);
+
+const [popup, setPopup] = useState({
+  show: false,
+  type: "",
+  text: "",
+});
+
+const showActionMessage = (type, text) => {
+  setPopup({
+    show: true,
+    type,
+    text,
+  });
+
+  setTimeout(() => {
+    setPopup({
+      show: false,
+      type: "",
+      text: "",
+    });
+  }, 3000);
+};
 
 
 const ADMIN_NAME = "Ahilyanagar Admin";
@@ -109,6 +132,7 @@ const [actionMessage, setActionMessage] = useState({
           getComplaintDuplicates(complaintId),
           getComplaintAttachments(complaintId),
           getDashboardStats(),
+          getComplaintsFilters(),
         ]);
 
         if (!isMounted) return;
@@ -195,24 +219,35 @@ if (results[4].status === "fulfilled") {
   setAttachments(data.attachments || []);
 }
 
-// 6. Dashboard Stats - Dynamic Dropdown Options
-if (results[5].status === "fulfilled") {
-  const data = getData(results[5]);
+// 7. Dynamic Dropdown Options - Filters API
+if (results[6].status === "fulfilled") {
+  const data = getData(results[6]);
 
-  // Priority options
+  // Priority Dropdown
   setPriorityOptions(
-    (data.priority_distribution || []).map(
-      (item) => item.priority
-    )
+    Array.isArray(data.priorities)
+      ? data.priorities
+      : []
   );
 
-  // Department options
+  // Department Dropdown
   setDepartmentOptions(
-  (data.department_load || []).filter(
-    (item) => item.department_code && item.department_name
-  )
-);
+    Array.isArray(data.departments)
+      ? data.departments
+      : []
+  );
 
+  // Status Dropdown
+  setStatusOptions(
+    Array.isArray(data.statuses)
+      ? data.statuses
+      : []
+  );
+} else {
+  console.error(
+    "Failed to fetch complaint filters:",
+    results[6].reason
+  );
 }
       } catch (err) {
         console.error("Failed to load complaint details:", err);
@@ -302,9 +337,86 @@ if (results[5].status === "fulfilled") {
   };
 
 
-// Common response message handler
-const showActionMessage = (type, text) => {
-  setActionMessage({ type, text });
+const refreshComplaintData = async () => {
+  try {
+    const results = await Promise.allSettled([
+      getComplaintDetails(complaintId),
+      getComplaintTracking(complaintId),
+      getOfficersList(),
+      getComplaintDuplicates(complaintId),
+      getComplaintAttachments(complaintId),
+    ]);
+
+    const getData = (result) =>
+      result.status === "fulfilled"
+        ? result.value?.data?.data || result.value?.data || {}
+        : {};
+
+    // Refresh complaint details
+    if (results[0].status === "fulfilled") {
+      const data = getData(results[0]);
+
+      setComplaint(data);
+      setNewStatus(data.status || "");
+      setOverridePriority(data.priority || "");
+      setOverrideDepartment(data.department_code || "");
+      setSelectedOfficer(data.assigned_officer_id || "");
+    }
+
+    // Refresh tracking timeline
+    if (results[1].status === "fulfilled") {
+      const data = getData(results[1]);
+
+      setTimeline(
+        (data.events || []).map((event, index) => ({
+          id: index + 1,
+          title: event.title || "Update",
+          actor: event.actor || "System",
+          description: event.description,
+          time: event.timestamp,
+        }))
+      );
+    }
+
+    // Refresh officers
+    if (results[2].status === "fulfilled") {
+      const data = getData(results[2]);
+
+      setOfficers(
+        (Array.isArray(data) ? data : []).filter(
+          (officer) =>
+            officer.is_active &&
+            String(officer.role).toLowerCase() === "officer"
+        )
+      );
+    }
+
+    // Refresh duplicates
+    if (results[3].status === "fulfilled") {
+      const data = getData(results[3]);
+      setLinkedDuplicates(data.duplicates || []);
+    }
+
+    // Refresh attachments
+    if (results[4].status === "fulfilled") {
+      const data = getData(results[4]);
+      setAttachments(data.attachments || []);
+    }
+
+    // Report a failed refresh without treating the update itself as failed
+    if (results[0].status === "rejected") {
+      console.error(
+        "Complaint was updated, but refreshing complaint details failed:",
+        results[0].reason
+      );
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.error("Failed to refresh complaint data:", error);
+    return false;
+  }
 };
 
 // 1. ASSIGN OFFICER
@@ -334,18 +446,13 @@ const handleAssignOfficer = async () => {
       (officer) => officer.id === selectedOfficer
     );
 
-    setComplaint((prev) => ({
-      ...prev,
-      assigned_officer_id:
-        data.assigned_officer_id || selectedOfficer,
-      assigned_officer_name:
-        data.assigned_officer_name || assignedOfficer?.name || "",
-    }));
+    await refreshComplaintData();
 
-    showActionMessage(
-      "success",
-      data.message || "Officer assigned successfully."
-    );
+showActionMessage(
+  "success",
+  data.message || "Officer assigned successfully."
+);
+
   } catch (err) {
     console.error("Assign officer failed:", err);
 
@@ -393,19 +500,16 @@ const handleAIOverride = async (customPayload = null) => {
       throw new Error(data.message || "Unable to override AI decision.");
     }
 
-    setComplaint((prev) => ({
-      ...prev,
-      priority: data.new_priority || payload.new_priority,
-    }));
+    await refreshComplaintData();
 
-    if (!customPayload) {
-      setOverrideReason("");
-    }
+if (!customPayload) {
+  setOverrideReason("");
+}
 
-    showActionMessage(
-      "success",
-      data.message || "Complaint priority overridden successfully."
-    );
+showActionMessage(
+  "success",
+  data.message || "Complaint priority overridden successfully."
+);
   } catch (error) {
     console.error("AI override failed:", error);
 
@@ -440,15 +544,12 @@ const handleUpdateStatus = async (statusToUpdate) => {
       throw new Error(data.message || "Unable to update complaint status.");
     }
 
-    setComplaint((prev) => ({
-      ...prev,
-      status: statusToUpdate,
-    }));
+    await refreshComplaintData();
 
-    showActionMessage(
-      "success",
-      data.message || "Complaint status updated successfully."
-    );
+showActionMessage(
+  "success",
+  data.message || "Complaint status updated successfully."
+);
   } catch (error) {
     console.error("Status update failed:", error);
 
@@ -468,6 +569,28 @@ const handleUpdateStatus = async (statusToUpdate) => {
     <div className="main">
       <Header />
       <Navbar />
+      {popup.show && (
+  <div
+    className={`cdt-toast cdt-toast-${popup.type}`}
+    role="alert"
+  >
+    <span className="cdt-toast-icon">
+      {popup.type === "success" ? "✓" : "✕"}
+    </span>
+
+    <span>{popup.text}</span>
+
+    <button
+      type="button"
+      className="cdt-toast-close"
+      onClick={() =>
+        setPopup({ show: false, type: "", text: "" })
+      }
+    >
+      ×
+    </button>
+  </div>
+)}
       <div className="form-container">
         {/* ---------- Title + Back ---------- */}
         <div className="cdt-head">
@@ -483,7 +606,7 @@ const handleUpdateStatus = async (statusToUpdate) => {
           />
         </div>
 
-        {actionMessage.text && (
+   {actionMessage.text && (
   <div
     className={`alert ${
       actionMessage.type === "success"
@@ -711,17 +834,23 @@ const handleUpdateStatus = async (statusToUpdate) => {
             <div className="cdt-card">
               <h5 className="cdt-card-title">{translate("Update Status")}</h5>
               <select
-                className="cdt-select"
-                value={newStatus}
-                onChange={(e) => setNewStatus(e.target.value)}
-              >
-                <option value="">{translate("Select Status")}</option>
-                {statusOptions.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </select>
+  className="cdt-select"
+  value={newStatus}
+  onChange={(e) => setNewStatus(e.target.value)}
+>
+  <option value="">
+    {translate("Select Status")}
+  </option>
+
+  {statusOptions.map((status) => (
+    <option
+      key={status.value}
+      value={status.value}
+    >
+      {status.label}
+    </option>
+  ))}
+</select>
               <div className="cdt-btn-gap">
                 <SaveButton
   type="button"
@@ -740,40 +869,43 @@ const handleUpdateStatus = async (statusToUpdate) => {
             {/* AI Override */}
             <div className="cdt-card">
               <h5 className="cdt-card-title">{translate("AI Override")}</h5>
-              <select
-  className="cdt-select"
-  value={overridePriority}
-  onChange={(e) => setOverridePriority(e.target.value)}
->
-  <option value="">
-    {translate("Priority")}
-  </option>
-
-  {priorityOptions.map((priority) => (
-    <option key={priority} value={priority}>
-      {priority}
-    </option>
-  ))}
-</select>
-
             <select
-  className="cdt-select cdt-gap-top"
-  value={overrideDepartment}
-  onChange={(e) => setOverrideDepartment(e.target.value)}
->
-  <option value="">
-    {translate("Department")}
-  </option>
+          className="cdt-select"
+          value={overridePriority}
+          onChange={(e) => setOverridePriority(e.target.value)}
+        >
+          <option value="">
+            {translate("Priority")}
+          </option>
 
-  {departmentOptions.map((department) => (
-    <option
-      key={department.department_code}
-      value={department.department_code}
-    >
-      {department.department_name}
-    </option>
-  ))}
-</select>
+          {priorityOptions.map((priority) => (
+            <option
+              key={priority.value}
+              value={priority.value}
+            >
+              {priority.label}
+            </option>
+          ))}
+        </select>
+
+           <select
+            className="cdt-select cdt-gap-top"
+            value={overrideDepartment}
+            onChange={(e) => setOverrideDepartment(e.target.value)}
+          >
+            <option value="">
+              {translate("Department")}
+            </option>
+
+            {departmentOptions.map((department) => (
+              <option
+                key={department.value}
+                value={department.value}
+              >
+                {department.label}
+              </option>
+            ))}
+          </select>
 
               <textarea
                 className="form-control cdt-gap-top"
@@ -785,21 +917,21 @@ const handleUpdateStatus = async (statusToUpdate) => {
 
               <div className="cdt-btn-gap">
                 <SaveButton
-  type="button"
-  text={
-    actionLoading.override
-      ? translate("Saving...")
-      : translate("Save Override")
-  }
-  style={{ width: "100%" }}
-  onClick={() => handleAIOverride()}
-  disabled={
-    actionLoading.override ||
-    !overridePriority ||
-    !overrideDepartment ||
-    !overrideReason.trim()
-  }
-/>
+                  type="button"
+                  text={
+                    actionLoading.override
+                      ? translate("Saving...")
+                      : translate("Save Override")
+                  }
+                  style={{ width: "100%" }}
+                  onClick={() => handleAIOverride()}
+                  disabled={
+                    actionLoading.override ||
+                    !overridePriority ||
+                    !overrideDepartment ||
+                    !overrideReason.trim()
+                  }
+                />
               </div>
             </div>
 
