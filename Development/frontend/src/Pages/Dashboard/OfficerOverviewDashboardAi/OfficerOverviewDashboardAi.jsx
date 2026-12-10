@@ -439,7 +439,13 @@ const OfficerOverviewDashboardAi = () => {
               type="button"
               text={translate("Find")}
               style={{ width: "80px" }}
-              onClick={() => {}}
+              onClick={() => {
+                navigate("/officer/complaint-details", {
+                  state: {
+                    complaint: { complaint_id: findId },
+                  },
+                });
+              }}
             />
           </div>
         </div>

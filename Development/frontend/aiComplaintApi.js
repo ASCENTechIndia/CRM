@@ -129,7 +129,6 @@ export const getCitizenAIComplaintAttachments = (complaintId) =>
 export const getComplaintsFilters = () =>
   aiComplaintApi.get(`/complaints/filters`);
 
-
 export const getComplaintsQueueList = (filters = {}) => {
   const params = {
     limit: filters.limit ?? 20,
@@ -143,7 +142,6 @@ export const getComplaintsQueueList = (filters = {}) => {
 
   return aiComplaintApi.get("/complaints", { params });
 };
-
 
 export const getMyComplaintsList = (filters = {}, params = {}) => {
   params.limit = 10;
@@ -159,19 +157,14 @@ export const getOverviewDashboardData = (filters = {}) => {
   return aiComplaintApi.get("/dashboard/stats", { params });
 };
 
-
 // Complaint Details
 export const getComplaintDetails = (complaintId) => {
-  return aiComplaintApi.get(
-    `/complaints/${complaintId}/status`
-  );
+  return aiComplaintApi.get(`/complaints/${complaintId}/status`);
 };
 
 // Complaint Tracking
 export const getComplaintTracking = (complaintId) => {
-  return aiComplaintApi.get(
-    `/complaints/${complaintId}/tracking`
-  );
+  return aiComplaintApi.get(`/complaints/${complaintId}/tracking`);
 };
 
 // Officers List
@@ -181,16 +174,12 @@ export const getOfficersList = () => {
 
 // Similar / Duplicate Complaints
 export const getComplaintDuplicates = (complaintId) => {
-  return aiComplaintApi.get(
-    `/complaints/${complaintId}/duplicates`
-  );
+  return aiComplaintApi.get(`/complaints/${complaintId}/duplicates`);
 };
 
 // Complaint Attachments
 export const getComplaintAttachments = (complaintId) => {
-  return aiComplaintApi.get(
-    `/complaints/${complaintId}/attachments`
-  );
+  return aiComplaintApi.get(`/complaints/${complaintId}/attachments`);
 };
 
 export const getDashboardStats = () => {
@@ -204,20 +193,27 @@ export const searchComplaints = (payload) => {
 export const assignComplaintOfficer = (complaintId, payload) =>
   aiComplaintApi.patch(
     `/complaints/${encodeURIComponent(complaintId)}/assign`,
-    payload
+    payload,
   );
 
 export const overrideComplaintAI = (complaintId, payload) =>
   aiComplaintApi.patch(
     `/complaints/${encodeURIComponent(complaintId)}/override`,
-    payload
+    payload,
   );
 
 export const updateComplaintStatus = (complaintId, payload) =>
   aiComplaintApi.patch(
     `/complaints/${encodeURIComponent(complaintId)}/status`,
-    payload
+    payload,
   );
 
+export const getSemanticSearchData = () => {
+  const payload = {
+    query: "gas",
+    threshold: "0.4",
+  };
+  return aiComplaintApi.post(`/search/stream`, payload);
+};
 
 export default aiComplaintApi;
