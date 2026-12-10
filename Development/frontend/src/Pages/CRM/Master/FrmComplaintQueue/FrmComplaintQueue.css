@@ -329,3 +329,153 @@
   background: #f3f4f6;
   outline: none;
 }
+
+.cq-search-error {
+  margin: 10px 0 0;
+}
+
+/* Search results panel */
+.cq-results {
+  background: #f8fafc;
+  border: 1px solid #e3e3e3;
+  border-radius: 6px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+.cq-results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.cq-results-title {
+  margin: 0;
+  font-weight: 600;
+}
+.cq-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #2e6b57;
+  cursor: pointer;
+}
+.cq-link-btn:hover {
+  text-decoration: underline;
+}
+
+/* Results pager bar */
+.cq-results-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 14px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 24px;
+}
+.cq-pager-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cq-pager-nav {
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+}
+.cq-pager-nav:disabled {
+  color: #aaa;
+  cursor: not-allowed;
+}
+.cq-pager-num {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  font-size: 13px;
+  cursor: pointer;
+}
+.cq-pager-active {
+  background: #333;
+  color: #fff;
+  font-weight: 600;
+}
+.cq-pager-info {
+  font-size: 13px;
+  color: #555;
+}
+
+/* Result cards */
+.cq-result {
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.cq-result:last-child {
+  margin-bottom: 0;
+}
+.cq-result:hover {
+  background: #f3f4f6;
+}
+.cq-result-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cq-result-id {
+  font-weight: 600;
+  color: #1f4e8c;
+}
+.cq-result-title {
+  margin-top: 2px;
+  font-size: 15px;
+}
+.cq-result-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+}
+.cq-tag {
+  padding: 2px 10px;
+  background: #f1f3f5;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #555;
+}
+
+/* Similarity badge */
+.cq-score {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.cq-score-high {
+  background: #e8f5e9;
+  color: #1b5e20;
+}
+.cq-score-mid {
+  background: #fff3cd;
+  color: #7a5b00;
+}
+.cq-score-low {
+  background: #fdecea;
+  color: #a12a1f;
+}

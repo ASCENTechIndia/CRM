@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Navbar from "../../../../HOC/Navbar/Navbar";
 import Header from "../../../../HOC/Header/Header";
 import Label from "../../../../Components/Label/Label";
 import SaveButton from "../../../../Components/Buttons_save/Savebutton";
-import Table from "../../../../Components/Table/Table";
 import { useLanguage } from "../../../../Context/LanguageProvider";
 import { useLoader } from "../../../../Context/LoaderContext";
 import {
   getComplaintsFilters,
   getComplaintsQueueList,
+  getSemanticSearchData,
 } from "../../../../../aiComplaintApi";
 import "./FrmComplaintQueue.css";
-import { useNavigate } from "react-router-dom";
 
 const getResponseData = (response) =>
   response?.data?.data || response?.data || {};
@@ -20,6 +20,10 @@ const EMPTY_FILTERS = { ward: "", department: "", status: "", priority: "" };
 
 // Statuses where the SLA timer no longer applies
 const CLOSED_STATUSES = ["Resolved", "Closed", "Rejected"];
+
+const LIMIT = 20; // rows per page in the main list
+const SEARCH_PAGE_SIZE = 10; // results per page in the search results
+const DETAILS_ROUTE = "/officer/complaint-details";
 
 const formatDuration = (ms) => {
   const totalMinutes = Math.floor(Math.abs(ms) / 60000);
@@ -43,7 +47,41 @@ const getSla = (item) => {
     : { overdue: true, text: `Overdue by ${formatDuration(diff)}` };
 };
 
-// ---------- Small inline icons (UI only) ----------
+// Turns "data: {...}\n\ndata: {...}" (stream text) into an array of objects
+const parseSseEvents = (raw) => {
+  if (!raw) return [];
+  if (typeof raw === "object") return [raw];
+
+  return String(raw)
+    .replace(/\r\n/g, "\n")
+    .split("\n\n")
+    .map((block) =>
+      block
+        .split("\n")
+        .filter((line) => line.startsWith("data:"))
+        .map((line) => line.slice(5).trim())
+        .join("\n"),
+    )
+    .filter(Boolean)
+    .map((text) => {
+      try {
+        return JSON.parse(text);
+      } catch {
+        return null;
+      }
+    })
+    .filter(Boolean);
+};
+
+// Badge color from the legend: 0.8+ green, 0.6+ yellow, below that red
+const getScoreClass = (score) =>
+  score >= 0.8
+    ? "cq-score-high"
+    : score >= 0.6
+      ? "cq-score-mid"
+      : "cq-score-low";
+
+// ---------- Small inline icons ----------
 const Svg = ({ children, size = 16 }) => (
   <svg
     width={size}
@@ -74,16 +112,21 @@ const ClockIcon = () => (
     <polyline points="12 6 12 12 16 14" />
   </Svg>
 );
-// --------------------------------------------------
+// ----------------------------------------
 
 const FrmComplaintQueue = () => {
   const { translate } = useLanguage();
   const { setLoading } = useLoader();
   const navigate = useNavigate();
 
-  // Semantic search (UI only for now)
+  // Semantic search
   const [searchText, setSearchText] = useState("");
   const [similarity, setSimilarity] = useState(0.4);
+  const [searchResults, setSearchResults] = useState([]);
+  const [searched, setSearched] = useState(false); // true after the first search
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState("");
+  const [searchPage, setSearchPage] = useState(1);
 
   // Filters
   const [filterOptions, setFilterOptions] = useState({
@@ -99,11 +142,8 @@ const FrmComplaintQueue = () => {
   const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
   const requestRef = useRef(0);
-
-  const LIMIT = 20;
-
-const [currentPage, setCurrentPage] = useState(1);
 
   // Load the filter dropdown values once on page load
   useEffect(() => {
@@ -126,94 +166,80 @@ const [currentPage, setCurrentPage] = useState(1);
     loadFilters();
   }, []);
 
-  const DETAILS_ROUTE = "/officer/complaint-details";
   const openComplaint = (item) => {
     navigate(DETAILS_ROUTE, { state: { complaint: item } });
   };
 
-  // Load the list on page load and whenever a filter changes
- 
-const fetchComplaints = async () => {
-  const requestId = ++requestRef.current;
+  // Load the list on page load and whenever a filter / page changes
+  const fetchComplaints = async () => {
+    const requestId = ++requestRef.current;
+    const offset = (currentPage - 1) * LIMIT;
 
-  const offset = (currentPage - 1) * LIMIT;
+    try {
+      setLoading(true);
+      setError("");
 
-  try {
-    setLoading(true);
-    setError("");
+      const response = await getComplaintsQueueList({
+        ...filters,
+        limit: LIMIT,
+        offset,
+      });
 
-    const response = await getComplaintsQueueList({
-      ...filters,
-      limit: LIMIT,
-      offset,
-    });
+      const data = getResponseData(response);
 
-    const data = getResponseData(response);
+      // Ignore older API responses
+      if (requestId !== requestRef.current) return;
 
-    // Ignore older API responses
-    if (requestId !== requestRef.current) return;
+      setComplaints(Array.isArray(data.items) ? data.items : []);
+      setTotal(Number(data.total) || 0);
+    } catch (err) {
+      if (requestId !== requestRef.current) return;
 
-    setComplaints(Array.isArray(data.items) ? data.items : []);
-    setTotal(Number(data.total) || 0);
+      console.error("Failed to load complaints:", err);
 
-  } catch (err) {
-    if (requestId !== requestRef.current) return;
+      setComplaints([]);
+      setTotal(0);
 
-    console.error("Failed to load complaints:", err);
-
-    setComplaints([]);
-    setTotal(0);
-
-    setError(
-      err?.response?.data?.message ||
-      "Unable to load complaints. Please try again."
-    );
-
-  } finally {
-    if (requestId === requestRef.current) {
-      setLoading(false);
-      setSubmitted(true);
+      setError(
+        err?.response?.data?.message ||
+          "Unable to load complaints. Please try again.",
+      );
+    } finally {
+      if (requestId === requestRef.current) {
+        setLoading(false);
+        setSubmitted(true);
+      }
     }
-  }
-};
+  };
 
+  useEffect(() => {
+    fetchComplaints();
+  }, [filters, currentPage]);
 
-useEffect(() => {
-  fetchComplaints();
-}, [filters, currentPage]);
+  const totalPages = Math.ceil(total / LIMIT);
 
-const totalPages = Math.ceil(total / LIMIT);
+  const handlePrevious = () => {
+    setCurrentPage((prev) => Math.max(1, prev - 1));
+  };
 
-const handlePrevious = () => {
-  setCurrentPage((prev) => Math.max(1, prev - 1));
-};
+  const handleNext = () => {
+    setCurrentPage((prev) => Math.min(totalPages, prev + 1));
+  };
 
-const handleNext = () => {
-  setCurrentPage((prev) => Math.min(totalPages, prev + 1));
-};
+  const handleFilterChange = (key) => (e) => {
+    setCurrentPage(1);
+    setFilters((prev) => ({ ...prev, [key]: e.target.value }));
+  };
 
-const handleFilterChange = (key) => (e) => {
-  setCurrentPage(1);
+  const removeFilter = (key) => {
+    setCurrentPage(1);
+    setFilters((prev) => ({ ...prev, [key]: "" }));
+  };
 
-  setFilters((prev) => ({
-    ...prev,
-    [key]: e.target.value,
-  }));
-};
-
-const removeFilter = (key) => {
-  setCurrentPage(1);
-
-  setFilters((prev) => ({
-    ...prev,
-    [key]: "",
-  }));
-};
-
-const clearAllFilters = () => {
-  setCurrentPage(1);
-  setFilters(EMPTY_FILTERS);
-};
+  const clearAllFilters = () => {
+    setCurrentPage(1);
+    setFilters(EMPTY_FILTERS);
+  };
 
   // Dropdown definitions (label, key, options, "all" text)
   const filterFields = [
@@ -245,30 +271,83 @@ const clearAllFilters = () => {
 
   const activeFilters = filterFields.filter((f) => filters[f.key]);
 
-  // Add JSX cells (priority badge + status with SLA) into every row
-  const tableData = complaints.map((item) => {
-    const sla = getSla(item);
-    const priorityClass = `cq-priority cq-priority-${String(
-      item.priority || "",
-    ).toLowerCase()}`;
+  // ---------- Semantic search ----------
+  const handleSemanticSearch = async () => {
+    const query = searchText.trim();
 
-    return {
-      ...item,
+    if (!query) {
+      setSearchError("Please enter something to search.");
+      return;
+    }
 
-      idCell: <span className="">{item.complaint_id}</span>,
-      priorityCell: <span className={priorityClass}>{item.priority}</span>,
-      statusCell: (
-        <div className="cq-status-cell">
-          <span className="cq-status">{item.status}</span>
-          {sla && (
-            <span className={`cq-sla ${sla.overdue ? "cq-sla-overdue" : ""}`}>
-              <ClockIcon /> {sla.text}
-            </span>
-          )}
-        </div>
-      ),
-    };
-  });
+    try {
+      setSearchLoading(true);
+      setSearchError("");
+
+      const res = await getSemanticSearchData({
+        query,
+        threshold: similarity,
+      });
+      const events = parseSseEvents(res?.data);
+
+      const errorEvent = events.find((e) => e.status === "error");
+      if (errorEvent) {
+        throw new Error(errorEvent.message || "Search failed.");
+      }
+
+      const complete = events.find((e) => e.status === "complete");
+      const results = Array.isArray(complete?.results?.results)
+        ? complete.results.results
+        : [];
+
+      // Best match first
+      setSearchResults([...results].sort((a, b) => b.score - a.score));
+      setSearchPage(1);
+      setSearched(true);
+    } catch (err) {
+      console.error("Semantic search error:", err);
+      setSearchResults([]);
+      setSearched(true);
+      setSearchError(err?.message || "Unable to search. Please try again.");
+    } finally {
+      setSearchLoading(false);
+    }
+  };
+
+  const clearSearch = () => {
+    setSearchText("");
+    setSearchResults([]);
+    setSearched(false);
+    setSearchError("");
+    setSearchPage(1);
+  };
+
+  // The search result has fewer fields than the list API, so map it to the same names
+  const openSearchResult = (r) => {
+    navigate(DETAILS_ROUTE, {
+      state: {
+        complaint: {
+          complaint_id: r.complaint_id,
+          ward: r.ward,
+          status: r.status,
+          priority: r.priority,
+          parent_category: r.category,
+          description: r.original_text,
+          address: r.location,
+          created_at: r.date,
+        },
+      },
+    });
+  };
+
+  // Pagination for the search results
+  const searchTotalPages =
+    Math.ceil(searchResults.length / SEARCH_PAGE_SIZE) || 1;
+  const searchStart = (searchPage - 1) * SEARCH_PAGE_SIZE;
+  const pagedResults = searchResults.slice(
+    searchStart,
+    searchStart + SEARCH_PAGE_SIZE,
+  );
 
   return (
     <div className="main">
@@ -291,7 +370,7 @@ const clearAllFilters = () => {
           />
         </div>
 
-        {/* ---------- Semantic search (UI only) ---------- */}
+        {/* ---------- Semantic search ---------- */}
         <div className="cq-card">
           <Label
             className="label1"
@@ -303,6 +382,12 @@ const clearAllFilters = () => {
               className="form-control"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSemanticSearch();
+                }
+              }}
               placeholder={translate(
                 "Search by meaning, area, or issue — e.g. water leakage near school",
               )}
@@ -317,11 +402,18 @@ const clearAllFilters = () => {
             </button>
             <SaveButton
               type="button"
-              text={translate("Search")}
+              text={
+                searchLoading ? translate("Searching...") : translate("Search")
+              }
               style={{ width: "110px" }}
-              onClick={() => {}}
+              onClick={handleSemanticSearch}
+              disabled={searchLoading}
             />
           </div>
+
+          {searchError && (
+            <div className="cq-alert-error cq-search-error">{searchError}</div>
+          )}
 
           <hr className="cq-divider" />
 
@@ -360,6 +452,114 @@ const clearAllFilters = () => {
             </div>
           </div>
         </div>
+
+        {/* ---------- Search results ---------- */}
+        {searched && !searchError && (
+          <div className="cq-results">
+            <div className="cq-results-head">
+              <h5 className="cq-results-title">
+                {translate("Search Results")} ({searchResults.length})
+              </h5>
+              <button
+                type="button"
+                className="cq-link-btn"
+                onClick={clearSearch}
+              >
+                {translate("Clear search")}
+              </button>
+            </div>
+
+            {searchResults.length === 0 ? (
+              <p className="cq-empty">{translate("No data Found.")}</p>
+            ) : (
+              <>
+                <div className="cq-results-pager">
+                  <div className="cq-pager-left">
+                    <button
+                      type="button"
+                      className="cq-pager-nav"
+                      onClick={() => setSearchPage((p) => Math.max(1, p - 1))}
+                      disabled={searchPage === 1}
+                    >
+                      ‹ {translate("Previous")}
+                    </button>
+
+                    {Array.from(
+                      { length: searchTotalPages },
+                      (_, i) => i + 1,
+                    ).map((n) => (
+                      <button
+                        type="button"
+                        key={n}
+                        className={`cq-pager-num ${
+                          n === searchPage ? "cq-pager-active" : ""
+                        }`}
+                        onClick={() => setSearchPage(n)}
+                      >
+                        {n}
+                      </button>
+                    ))}
+
+                    <button
+                      type="button"
+                      className="cq-pager-nav"
+                      onClick={() =>
+                        setSearchPage((p) => Math.min(searchTotalPages, p + 1))
+                      }
+                      disabled={searchPage >= searchTotalPages}
+                    >
+                      {translate("Next")} ›
+                    </button>
+                  </div>
+
+                  <span className="cq-pager-info">
+                    {translate("Showing")} {searchStart + 1}–
+                    {Math.min(
+                      searchStart + SEARCH_PAGE_SIZE,
+                      searchResults.length,
+                    )}{" "}
+                    {translate("of")} {searchResults.length}{" "}
+                    {translate("results")}
+                  </span>
+                </div>
+
+                {pagedResults.map((r) => (
+                  <div
+                    className="cq-result"
+                    key={r.complaint_id}
+                    onClick={() => openSearchResult(r)}
+                  >
+                    <div className="cq-result-top">
+                      <span className="cq-result-id">{r.complaint_id}</span>
+                      <span className={`cq-score ${getScoreClass(r.score)}`}>
+                        {translate("Similarity")}: {Number(r.score).toFixed(2)}
+                      </span>
+                    </div>
+
+                    <div className="cq-result-title">{r.title}</div>
+
+                    <div className="cq-result-tags">
+                      <span
+                        className={`cq-priority cq-priority-${String(
+                          r.priority || "",
+                        ).toLowerCase()}`}
+                      >
+                        {r.priority}
+                      </span>
+                      <span className="cq-tag">{r.ward}</span>
+                      {r.location && (
+                        <span className="cq-tag">📍 {r.location}</span>
+                      )}
+                      <span className="cq-tag">{r.category}</span>
+                      <span className="cq-tag">{r.status}</span>
+                      <span className="cq-tag">{r.date_relative}</span>
+                    </div>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+        )}
 
         {/* ---------- Filters ---------- */}
         <div className="cq-card">
@@ -472,7 +672,9 @@ const clearAllFilters = () => {
                           <span className="cq-status">{item.status}</span>
                           {sla && (
                             <span
-                              className={`cq-sla ${sla.overdue ? "cq-sla-overdue" : ""}`}
+                              className={`cq-sla ${
+                                sla.overdue ? "cq-sla-overdue" : ""
+                              }`}
                             >
                               <ClockIcon /> {sla.text}
                             </span>
@@ -487,38 +689,30 @@ const clearAllFilters = () => {
           </div>
         ) : null}
 
-        {/* ---------- Pagination (UI only for now) ---------- */}
-        
-{/* ---------- Pagination ---------- */}
-<div className="cq-pagination">
+        {/* ---------- Pagination ---------- */}
+        <div className="cq-pagination">
+          <SaveButton
+            type="button"
+            text={translate("Previous")}
+            style={{ width: "110px" }}
+            onClick={handlePrevious}
+            disabled={currentPage === 1}
+          />
 
-  <SaveButton
-    type="button"
-    text={translate("Previous")}
-    style={{ width: "110px" }}
-    onClick={handlePrevious}
-    disabled={currentPage === 1}
-  />
+          <span className="cq-page-info">
+            {translate("Page")} {currentPage} / {totalPages || 1}
+            {" · "}
+            {total} {translate("total")}
+          </span>
 
-  <span className="cq-page-info">
-    {translate("Page")} {currentPage} / {totalPages || 1}
-    {" · "}
-    {total} {translate("total")}
-  </span>
-
-  <SaveButton
-    type="button"
-    text={translate("Next")}
-    style={{ width: "110px" }}
-    onClick={handleNext}
-    disabled={
-      currentPage >= totalPages ||
-      complaints.length === 0
-    }
-  />
-
-</div>
-
+          <SaveButton
+            type="button"
+            text={translate("Next")}
+            style={{ width: "110px" }}
+            onClick={handleNext}
+            disabled={currentPage >= totalPages || complaints.length === 0}
+          />
+        </div>
       </div>
     </div>
   );
