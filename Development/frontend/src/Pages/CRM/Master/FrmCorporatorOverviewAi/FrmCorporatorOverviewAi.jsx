@@ -240,7 +240,7 @@ const FrmCorporatorOverviewAi = () => {
   const shownOnMap = hotspots.filter(hasCoords).length;
 
   const handleDepartmentCardClick = () => {
-    // TODO: navigate to the department performance page when it is ready
+    navigate("/corporator/insight");
   };
 
   const handleViewAll = () => {
