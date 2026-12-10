@@ -158,7 +158,6 @@ const CitizenDashboardAi = () => {
   return (
     <div className="main">
       <Header />
-      <Navbar />
 
       <div className="form-container">
 

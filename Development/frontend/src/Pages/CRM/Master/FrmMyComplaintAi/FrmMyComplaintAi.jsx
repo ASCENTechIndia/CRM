@@ -131,7 +131,6 @@ const FrmMyComplaintAi = () => {
   return (
     <div className="main">
       <Header />
-      <Navbar />
       <div className="form-container">
         {/* ---------- Title + New Complaint ---------- */}
         <div className="mc-head">

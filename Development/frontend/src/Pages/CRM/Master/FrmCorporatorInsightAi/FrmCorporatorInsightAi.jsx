@@ -112,7 +112,6 @@ const FrmCorporatorInsightAi = () => {
   return (
     <div className="main">
       <Header />
-      <Navbar />
       <div className="form-container">
         {/* ---------- Title ---------- */}
         <div className="ci-head">

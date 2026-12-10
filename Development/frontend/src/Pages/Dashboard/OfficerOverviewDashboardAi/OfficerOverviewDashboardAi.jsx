@@ -411,7 +411,6 @@ const OfficerOverviewDashboardAi = () => {
   return (
     <div className="main">
       <Header />
-      <Navbar />
       <div className="form-container">
         {/* ---------- Title + Find complaint ---------- */}
         <div className="od-head">

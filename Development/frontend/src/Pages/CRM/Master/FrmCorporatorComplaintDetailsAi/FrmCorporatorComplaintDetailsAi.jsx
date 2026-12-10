@@ -167,7 +167,6 @@ const FrmCorporatorComplaintDetailsAi = () => {
     return (
       <div className="main">
         <Header />
-        <Navbar />
         <div className="form-container">
           <p className="cdd-empty">{translate("Complaint not found.")}</p>
           <div className="cdd-center">
@@ -186,7 +185,6 @@ const FrmCorporatorComplaintDetailsAi = () => {
   return (
     <div className="main">
       <Header />
-      <Navbar />
       <div className="form-container">
         {/* ---------- Title + Back ---------- */}
         <div className="cdd-head">

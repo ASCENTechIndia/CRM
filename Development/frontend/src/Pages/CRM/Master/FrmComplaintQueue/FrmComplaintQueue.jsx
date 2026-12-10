@@ -547,7 +547,6 @@ const FrmComplaintQueue = () => {
   return (
     <div className="main">
       <Header />
-      <Navbar />
       <div className="form-container">
         {/* ---------- Page heading + Refresh ---------- */}
         <div className="cq-head">

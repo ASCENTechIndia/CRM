@@ -258,8 +258,6 @@ const CitizenDashboardStatusAi = () => {
   return (
     <div className="main">
       <Header />
-      <Navbar />
-
       <div className="form-container">
         {/* Page title */}
         <div className="cs-title-row">

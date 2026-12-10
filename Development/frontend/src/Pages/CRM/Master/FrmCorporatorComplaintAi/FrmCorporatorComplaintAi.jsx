@@ -113,7 +113,6 @@ const FrmCorporatorComplaintAi = () => {
   return (
     <div className="main">
       <Header />
-      <Navbar />
       <div className="form-container">
         {/* ---------- Title ---------- */}
         <div className="cw-head">

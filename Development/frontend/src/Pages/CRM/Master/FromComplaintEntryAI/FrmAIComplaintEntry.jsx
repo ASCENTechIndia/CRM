@@ -552,7 +552,6 @@ const FrmAIComplaintEntry = () => {
   return (
     <div className="main">
       <Header />
-      <Navbar />
       <div className="form-container">
         <div className="cc-wrapper">
 

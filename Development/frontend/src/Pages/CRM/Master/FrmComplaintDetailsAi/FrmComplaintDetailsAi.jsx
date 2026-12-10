@@ -277,7 +277,6 @@ if (results[6].status === "fulfilled") {
     return (
       <div className="main">
         <Header />
-        <Navbar />
         <div className="form-container">
           Loading complaint details...
         </div>
@@ -289,7 +288,6 @@ if (results[6].status === "fulfilled") {
     return (
       <div className="main">
         <Header />
-        <Navbar />
         <div className="form-container">
           <div className="alert alert-danger">{error}</div>
           <SaveButton
@@ -569,7 +567,6 @@ showActionMessage(
   return (
     <div className="main">
       <Header />
-      <Navbar />
       {popup.show && (
   <div
     className={`cdt-toast cdt-toast-${popup.type}`}
