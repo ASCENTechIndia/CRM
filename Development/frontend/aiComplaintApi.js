@@ -11,20 +11,31 @@ const aiComplaintApi = axios.create({
 aiComplaintApi.interceptors.request.use((config) => {
   const token = localStorage.getItem("aiToken");
 
-  let municipality = import.meta.env.VITE_AI_CLIENT_SLUG || "ahilyanagar";
+  
+let municipality = import.meta.env.VITE_AI_CLIENT_SLUG || "ahilyanagar";
 
-  try {
-    const citizen = JSON.parse(localStorage.getItem("aiCitizen") || "null");
+try {
+  const citizen = JSON.parse(
+    localStorage.getItem("aiCitizen") || "null"
+  );
 
-    const officer = JSON.parse(localStorage.getItem("aiOfficer") || "null");
+  const officer = JSON.parse(
+    localStorage.getItem("aiOfficer") || "null"
+  );
 
-    municipality =
-      officer?.municipality || citizen?.municipality || municipality;
+  const corporator = JSON.parse(
+    localStorage.getItem("aiCorporator") || "null"
+  );
 
-    municipality = citizen?.municipality || municipality;
-  } catch (error) {
-    console.error("Unable to read AI citizen profile:", error);
-  }
+  municipality =
+    corporator?.municipality ||
+    officer?.municipality ||
+    citizen?.municipality ||
+    municipality;
+} catch (error) {
+  console.error("Unable to read AI user profile:", error);
+}
+
 
   config.headers = config.headers || {};
 
@@ -215,5 +226,12 @@ export const getSemanticSearchData = () => {
   };
   return aiComplaintApi.post(`/search/stream`, payload);
 };
+
+
+// Corporator Login
+export const corporatorLogin = (payload) =>
+  aiComplaintApi.post("/auth/login", payload, {
+    skipAIAuth: true,
+  });
 
 export default aiComplaintApi;

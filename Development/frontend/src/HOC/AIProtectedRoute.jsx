@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAIAuth } from "../Context/AIAuthContext";
@@ -8,19 +7,26 @@ const AIProtectedRoute = () => {
     isAuthenticated,
     isCitizen,
     isOfficer,
+    isCorporator,
   } = useAIAuth();
 
   const location = useLocation();
 
-  // Identify portal based on current URL
+  // Identify portal based on URL
   const isOfficerRoute = location.pathname.startsWith("/officer");
+  const isCorporatorRoute = location.pathname.startsWith("/corporator");
+  const isCitizenRoute = location.pathname.startsWith("/citizen");
 
-  // Select login page based on route
-  const loginPath = isOfficerRoute
-    ? "/officer/login"
-    : "/citizen/login";
+  // Select login page based on portal
+  let loginPath = "/citizen/login";
 
-  // Not logged in
+  if (isOfficerRoute) {
+    loginPath = "/officer/login";
+  } else if (isCorporatorRoute) {
+    loginPath = "/corporator/login";
+  }
+
+  // User is not logged in
   if (!isAuthenticated) {
     return (
       <Navigate
@@ -31,14 +37,28 @@ const AIProtectedRoute = () => {
     );
   }
 
-  // Officer route: Only officer can access
-  if (isOfficerRoute && !isOfficer) {
-    return <Navigate to="/officer/login" replace />;
+  // Define the correct dashboard for the logged-in role
+  let homePath = "/citizen/dashboard-ai";
+
+  if (isOfficer) {
+    homePath = "/officer/complaint-queue";
+  } else if (isCorporator) {
+    homePath = "/corporator/complaint-queue";
   }
 
-  // Citizen route: Only citizen can access
-  if (!isOfficerRoute && !isCitizen) {
-    return <Navigate to="/citizen/login" replace />;
+  // Officer-only routes
+  if (isOfficerRoute && !isOfficer) {
+    return <Navigate to={homePath} replace />;
+  }
+
+  // Corporator-only routes
+  if (isCorporatorRoute && !isCorporator) {
+    return <Navigate to={homePath} replace />;
+  }
+
+  // Citizen-only routes
+  if (isCitizenRoute && !isCitizen) {
+    return <Navigate to={homePath} replace />;
   }
 
   return <Outlet />;
