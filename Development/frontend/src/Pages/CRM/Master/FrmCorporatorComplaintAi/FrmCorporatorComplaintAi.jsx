@@ -8,7 +8,7 @@ import { useLoader } from "../../../../Context/LoaderContext";
 import { getCorporatorComplaintList } from "../../../../../aiComplaintApi";
 import "./FrmCorporatorComplaintAi.css";
 
-const DETAILS_ROUTE = "";
+const DETAILS_ROUTE = "/corporator/complaint-details";
 
 const FILTERS = ["All", "Overdue", "Critical", "Resolved"];
 

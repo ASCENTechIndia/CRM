@@ -9,7 +9,7 @@ import { getCorporatorOverviewData } from "../../../../../aiComplaintApi";
 import "./FrmCorporatorOverviewAi.css";
 
 // Change this to your real route path
-const DETAILS_ROUTE = "/officer/complaint-details";
+const DETAILS_ROUTE = "/corporator/complaint-details";
 
 // ---------- Google Maps ----------
 const GOOGLE_MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;

@@ -230,6 +230,18 @@ export const corporatorLogin = (payload) =>
     skipAIAuth: true,
   });
 
+export const getCorporatorStatusDetails = (complaintId) =>
+  aiComplaintApi.get(`/complaints/${complaintId}/status`);
+
+export const getCorporatorTracking = (complaintId) =>
+  aiComplaintApi.get(`/complaints/${complaintId}/tracking`);
+
+export const getCorporatorDuplicate = (complaintId) =>
+  aiComplaintApi.get(`/complaints/${complaintId}/duplicates`);
+
+export const getCorporatorAttachments = (complaintId) =>
+  aiComplaintApi.get(`/complaints/${complaintId}/attachments`);
+
 export const getCorporatorComplaintList = (filter = {}) => {
   const params = { limit: 25, offset: 0 };
 
