@@ -73,6 +73,7 @@ import FrmComplaintQueue from './Pages/CRM/Master/FrmComplaintQueue/FrmComplaint
 import FrmComplaintDetailsAi from './Pages/CRM/Master/FrmComplaintDetailsAi/FrmComplaintDetailsAi.jsx';
 import FrmMyComplaintAi from './Pages/CRM/Master/FrmMyComplaintAi/FrmMyComplaintAi.jsx';
 import OfficerOverviewDashboardAi from './Pages/Dashboard/OfficerOverviewDashboardAi/OfficerOverviewDashboardAi.jsx';
+import FrmCorporatorOverviewAi from './Pages/CRM/Master/FrmCorporatorOverviewAi/FrmCorporatorOverviewAi.jsx';
 
 function App() {
    const hostname = window.location.hostname;
@@ -226,7 +227,8 @@ const ulbId = Number(localStorage.getItem("ulbId"));
           <Route path="/officer/complaint-queue" element={<FrmComplaintQueue />} />
           <Route path="/officer/complaint-details" element={<FrmComplaintDetailsAi />} />
           <Route path="/officer/overview-dashboard" element={<OfficerOverviewDashboardAi />} />
-          
+          <Route path="/corporator/corporator-overview" element={<FrmCorporatorOverviewAi />} />
+
 
           </Route>
 

@@ -216,4 +216,7 @@ export const getSemanticSearchData = () => {
   return aiComplaintApi.post(`/search/stream`, payload);
 };
 
+export const getCorporatorOverviewData = () =>
+  aiComplaintApi.patch(`/corporator/overview`);
+
 export default aiComplaintApi;
